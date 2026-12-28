@@ -32,11 +32,21 @@ export function countBy(members, key) {
   return Object.entries(n).map(([k, value]) => ({ label: k, value })).sort((a, b) => (a.label === "Not given") - (b.label === "Not given") || b.value - a.value || a.label.localeCompare(b.label))
 }
 
-/** `name` is "" when the association hasn't chosen its own name in its profile yet. */
-export async function loadMembers(uid) {
+/**
+ * The association's own name, as chosen in its profile. `name` is "" while nobody can be matched: nothing chosen yet, or
+ * "Other" (`notListed`). "Other" is what everyone picks whose association isn't on BIG's list, so it names no association.
+ */
+export async function ownName(uid) {
   const own = await getDoc(doc(db, "universalProfiles", uid))
-  const name = own.exists() ? own.data().entityOverview?.industryAssociation || "" : ""
-  if (!name) return { name: "", members: [] }
+  const e = own.exists() ? own.data().entityOverview || {} : {}
+  const name = e.industryAssociation || ""
+  return name === "Other" ? { name: "", notListed: true, typedName: (e.industryAssociationOther || "").trim() } : { name }
+}
+
+export async function loadMembers(uid) {
+  const own = await ownName(uid)
+  const { name } = own
+  if (!name) return { ...own, members: [] }
   const members = (await loadCompanySummaries())
     .filter((c) => c.id !== uid && c.entityOverview?.memberOfAssociation === "yes" && [].concat(c.entityOverview.industryAssociations || []).includes(name))
     .map((c) => toMember(c.id, c))

@@ -1,28 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { 
-  FaUsers, 
-  FaNetworkWired, 
-  FaArrowRight, 
-  FaCheckCircle,
-  FaBuilding,
-  FaChartLine,
-  FaClipboardList,
-  FaChartBar,
-  FaRegClock,
-  FaGlobeAfrica,
-  FaShieldAlt,
-  FaDatabase,
-  FaLightbulb,
-  FaUserTie,
-  FaGraduationCap,
-  FaHandshake,
-  FaRocket,
-  FaBriefcase,
-  FaSearchDollar,
-  FaFileContract,
-  FaUserGraduate
-} from 'react-icons/fa';
+import { FaUsers, FaArrowRight, FaCheckCircle, FaChartBar, FaRegClock, FaGlobeAfrica, FaShieldAlt, FaHandshake } from 'react-icons/fa';
 import Header from '../Header';
 import Footer from '../Footer';
 
@@ -50,68 +28,45 @@ const SolutionsAssociations = () => {
     green: '#1E7A47',
   };
 
+  // Only what works today (product owner, 28 Dec 2026). Add a feature here once an association can use it.
   const keySolutions = [
     {
       icon: <FaUsers size={24} />,
       image: 'https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=400&h=250&q=80',
-      title: 'Membership Management',
-      description: 'Manage your members from one secure platform with online applications, approvals, renewals, and digital member profiles.',
-      features: ['Online applications', 'Approval workflows', 'Member database', 'Renewals & subscriptions', 'Committee management', 'Member directories'],
+      title: 'Your Members in One List',
+      description: 'See the SMEs/NGOs on BIG that say they belong to you, by sector, province, size and yearly turnover range.',
+      features: ['Search and filter', 'Member details', 'Excel download'],
       color: colors.primary,
-    },
-    {
-      icon: <FaNetworkWired size={24} />,
-      image: 'https://images.unsplash.com/photo-1557804506-669a67965ba0?auto=format&fit=crop&w=400&h=250&q=80',
-      title: 'Ecosystem Intelligence',
-      description: 'Go beyond administration with member capability mapping, sector intelligence, industry benchmarking, and growth trends.',
-      features: ['Member capability mapping', 'Sector intelligence', 'Industry benchmarking', 'Growth trends', 'Ecosystem analytics', 'Collaboration networks'],
-      color: colors.brown,
-    },
-    {
-      icon: <FaHandshake size={24} />,
-      image: 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=400&h=250&q=80',
-      title: 'Opportunity Marketplace',
-      description: 'Help members discover customers, investors, procurement opportunities, advisors, service providers, interns, and strategic partners.',
-      features: ['Customer connections', 'Investor matching', 'Procurement opportunities', 'Advisor access', 'Service providers', 'Strategic partnerships'],
-      color: colors.amber,
-    },
-    {
-      icon: <FaShieldAlt size={24} />,
-      image: 'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=400&h=250&q=80',
-      title: 'Trust & Compliance',
-      description: 'Build confidence across your network with business verification, compliance documents, certifications, and BIG Score management.',
-      features: ['Business verification', 'Compliance documents', 'Certifications', 'Governance information', 'BIG Score', 'Expiry notifications'],
-      color: colors.green,
-    },
-    {
-      icon: <FaRocket size={24} />,
-      image: 'https://images.unsplash.com/photo-1557804506-669a67965ba0?auto=format&fit=crop&w=400&h=250&q=80',
-      title: 'Programme Management',
-      description: 'Run supplier development, incubation, accelerators, export programmes, and member initiatives from one platform.',
-      features: ['Supplier development', 'Incubation programmes', 'Accelerators', 'Export programmes', 'Enterprise development', 'Awards & initiatives'],
-      color: colors.orange,
     },
     {
       icon: <FaChartBar size={24} />,
       image: 'https://images.unsplash.com/photo-1504868584819-f8e8b4b6d7e3?auto=format&fit=crop&w=400&h=250&q=80',
-      title: 'Portfolio & Impact Reporting',
-      description: 'Track membership growth, engagement, programme outcomes, opportunity conversion, and economic impact with real evidence.',
-      features: ['Membership growth', 'Engagement tracking', 'Programme outcomes', 'Opportunity conversion', 'Economic impact', 'Member satisfaction'],
+      title: 'Market Insights',
+      description: 'Your members as a group: sectors, provinces, jobs, turnover ranges and ownership. Totals only, with no member named.',
+      features: ['Sectors and provinces', 'Jobs', 'Ownership'],
       color: colors.blue,
+    },
+    {
+      icon: <FaHandshake size={24} />,
+      image: 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=400&h=250&q=80',
+      title: 'Messages',
+      description: 'Write to your members on BIG. Their phone numbers and emails stay private.',
+      features: ['Messages to members', 'Calendar'],
+      color: colors.amber,
     },
   ];
 
   const layerFeatures = [
     {
-      title: 'Layer 1 — Association Management',
-      description: 'Everything needed to operate your organisation.',
-      items: ['Membership Management', 'Billing', 'Renewals', 'Communications', 'Events', 'Applications', 'Committees', 'Member Directory'],
+      title: 'For your association',
+      description: 'What you can use on your dashboard.',
+      items: ['Member list', 'Member details', 'Market Insights', 'Messages', 'Calendar', 'Excel download'],
       color: colors.primary,
     },
     {
-      title: 'Layer 2 — Ecosystem Intelligence',
-      description: 'Everything needed to create value for members.',
-      items: ['BIG Score', 'Compliance', 'Matchmaking', 'Opportunities', 'Portfolio Management', 'Market Intelligence', 'AI Insights', 'Reporting'],
+      title: 'For your members',
+      description: 'What SMEs/NGOs can use with their own BIG plan.',
+      items: ['BIG Score', 'Funder matches', 'Supplier matches', 'Advisors', 'Interns', 'Support programmes'],
       color: colors.amber,
     },
   ];
@@ -143,7 +98,7 @@ const SolutionsAssociations = () => {
           background: `linear-gradient(135deg, ${colors.dark} 0%, ${colors.brownDark} 100%)`,
           display: 'flex',
           alignItems: 'center',
-          padding: '50px 60px',
+          padding: 'clamp(24px, 5vw, 50px) clamp(20px, 5vw, 60px)',
         }}>
           <div style={{
             position: 'absolute',
@@ -188,6 +143,7 @@ const SolutionsAssociations = () => {
             justifyContent: 'space-between',
             width: '100%',
             gap: '40px',
+            flexWrap: 'wrap',
           }}>
             <div style={{
               maxWidth: '600px',
@@ -241,7 +197,7 @@ const SolutionsAssociations = () => {
                 margin: '0 0 30px',
                 maxWidth: '550px',
               }}>
-                BIG Marketplace is an all-in-one platform that helps associations manage their operations while unlocking intelligence, collaboration and measurable member value.
+                See which of your members are on BIG, write to them, and understand them as a group. With their own BIG plan, members can find funders, customers and support.
               </p>
 
               <div style={{
@@ -300,26 +256,26 @@ const SolutionsAssociations = () => {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <FaCheckCircle size={14} color={colors.amber} />
                   <span style={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.8rem' }}>
-                    Trusted by leading associations
+                    Members' contact details stay private
                   </span>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <FaShieldAlt size={14} color={colors.amber} />
                   <span style={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.8rem' }}>
-                    Data-driven insights
+                    Counted from members' own profiles
                   </span>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                   <FaGlobeAfrica size={14} color={colors.amber} />
                   <span style={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.8rem' }}>
-                    Ecosystem-wide impact
+                    Free for up to 25 members
                   </span>
                 </div>
               </div>
             </div>
 
             <div style={{
-              flex: '0 0 320px',
+              flex: '0 1 320px',
               height: '260px',
               borderRadius: '16px',
               overflow: 'hidden',
@@ -353,7 +309,7 @@ const SolutionsAssociations = () => {
               textTransform: 'uppercase',
               marginBottom: '8px',
             }}>
-              Everything You Need to Run Your Association
+              What You Can Do Today
             </p>
             <h2 style={{
               fontSize: 'clamp(1.5rem, 2.5vw, 2rem)',
@@ -361,13 +317,13 @@ const SolutionsAssociations = () => {
               color: colors.dark,
               margin: 0,
             }}>
-              <span style={{ color: colors.brown }}>Complete</span> Association Solutions
+              <span style={{ color: colors.brown }}>Know</span> Your Members
             </h2>
           </div>
 
           <div style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(3, 1fr)',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
             gap: '20px',
           }}>
             {keySolutions.map((solution, index) => (
@@ -463,7 +419,7 @@ const SolutionsAssociations = () => {
                           color: solution.color,
                           padding: '2px 8px',
                           borderRadius: '50px',
-                          fontSize: '0.6rem',
+                          fontSize: '0.75rem',
                           fontWeight: 600,
                         }}
                       >
@@ -477,7 +433,7 @@ const SolutionsAssociations = () => {
                           color: solution.color,
                           padding: '2px 8px',
                           borderRadius: '50px',
-                          fontSize: '0.6rem',
+                          fontSize: '0.75rem',
                           fontWeight: 600,
                         }}
                       >
@@ -505,7 +461,7 @@ const SolutionsAssociations = () => {
               textTransform: 'uppercase',
               marginBottom: '8px',
             }}>
-              Two Powerful Layers
+              You and Your Members
             </p>
             <h2 style={{
               fontSize: 'clamp(1.5rem, 2.5vw, 2rem)',
@@ -519,7 +475,7 @@ const SolutionsAssociations = () => {
 
           <div style={{
             display: 'grid',
-            gridTemplateColumns: '1fr 1fr',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
             gap: '24px',
           }}>
             {layerFeatures.map((layer, index) => (
@@ -634,7 +590,7 @@ const SolutionsAssociations = () => {
               color: colors.white,
               margin: '0 0 12px',
             }}>
-              Ready to Transform Your Association?
+              Bring Your Association to BIG
             </h2>
             <p style={{
               fontSize: '1rem',
@@ -644,7 +600,7 @@ const SolutionsAssociations = () => {
               marginLeft: 'auto',
               marginRight: 'auto',
             }}>
-              Join leading associations already using BIG to streamline operations and grow their ecosystems.
+              It is free for up to 25 members on BIG.
             </p>
             <button
               onClick={() => navigate('/LoginRegister')}

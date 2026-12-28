@@ -7,6 +7,7 @@ import { auth } from "../../firebaseConfig"
 import { TYPE, ui } from "../../design/kit"
 import { Message, RecordPage, RecordTable, Tile, loading } from "../../components/records/RecordParts"
 import SupplierDetailsModal from "../../smses/MySupplierMatches/SupplierDetailsModal"
+import NameNeeded from "../NameNeeded"
 import { countBy, loadMembers } from "../members"
 
 const PAGE = 20
@@ -55,11 +56,7 @@ export default function SMSEEcosystem() {
     <RecordPage title="Your members" text={data?.name ? `SMEs/NGOs on BIG that say they belong to ${data.name}. Turnover shows as a range, and you write to members through BIG Messages.` : "SMEs/NGOs on BIG that say they belong to your association."}>
       {failed ? <Message problem title="Your members couldn't be loaded" text="Reload the page to try again. Nothing was changed." />
         : !data ? loading("your members")
-          : !data.name ? (
-            <Message title="Complete your profile first" text="Choose your association's name in your profile. BIG uses it to find your members.">
-              <Link to="/associator-profile/instructions" style={{ ...primary, textDecoration: "none" }}>Open my profile</Link>
-            </Message>
-          ) : !members.length ? (
+          : !data.name ? <NameNeeded {...data} /> : !members.length ? (
             <Message title="No members on BIG yet" text={`Ask your members to choose “${data.name}” under industry associations in their profile. They show here once they do.`} />
           ) : (
             <>

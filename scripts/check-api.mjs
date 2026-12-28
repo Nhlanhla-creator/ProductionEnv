@@ -52,6 +52,7 @@ const server = app.listen(0, "127.0.0.1", async () => {
   process.env.CRON_SECRET = "test-only";
   await check("the daily summary job refuses anyone else", "/api/summary/daily", { headers: { Authorization: "Bearer wrong" } }, [401]);
   await check("the daily deletion run refuses anyone else", "/api/deletion/daily", { headers: { Authorization: "Bearer wrong" } }, [401]);
+  await check("an association's people need sign-in", "/api/association/people?kind=investor", {}, [401]);
   await check("the university list needs sign-in", "/api/university/list", {}, [401]);
   await check("a university's students need sign-in", "/api/university/students", {}, [401]);
   delete process.env.CRON_SECRET;

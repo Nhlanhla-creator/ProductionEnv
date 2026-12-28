@@ -9,9 +9,9 @@ import { loadMembers } from "../members"
 
 const AREAS = [
   ["Your members", "/associator-ecosystem/smse", "SMEs/NGOs that say they belong to your association."],
-  ["Investors", "/associator-ecosystem/investor", "Funders and investment partners."],
-  ["Catalysts", "/associator-ecosystem/catalyst", "Accelerators and incubators."],
-  ["Advisors", "/associator-ecosystem/advisor", "Mentors and industry experts."],
+  ["Investors", "/associator-ecosystem/investor", "Funders that say they belong to your association."],
+  ["Catalysts", "/associator-ecosystem/catalyst", "Support programmes that say they belong to your association."],
+  ["Advisors", "/associator-ecosystem/advisor", "Advisors that say they belong to your association."],
 ]
 
 /** The way into the four lists. The only number is the association's own member count, from the records. */
@@ -27,7 +27,7 @@ export default function AssociatorEcosystem() {
   }, [])
 
   return (
-    <RecordPage title="Member ecosystem" text="Your own members, and the people on BIG who can support them.">
+    <RecordPage title="Member ecosystem" text="Everyone on BIG who says they belong to your association.">
       <div className="rp-two">
         {AREAS.map(([title, to, text], i) => (
           <Panel key={to} title={i === 0 && count !== null ? `${title} (${count.toLocaleString("en-ZA")})` : title}>
