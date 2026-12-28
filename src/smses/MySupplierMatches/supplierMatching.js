@@ -239,7 +239,14 @@ const EVERYDAY_WORDS = new Set(`accounts advisory alignment app audits books cat
 /* What the supplier offers against what the buyer asked for. A request names offerings from the master list
    (old requests are mapped from their categories). Per offering: the same offering scores 1; the offering's
    name or aliases in the supplier's own words 0.7; the same area 0.3. The best offering counts most, so a
-   buyer asking for two things still sees a strong match from a supplier who does one of them well. */
+   buyer asking for two things still sees a strong match from a supplier who does one of them well.
+   A supplier that chose from the master list has said what it sells, so one loose word in a description ("sensors", "engineering")
+   proves nothing: a single word counts only in the names it chose, a phrase ("conveyor maintenance") anywhere (28 Dec 2026). */
+function chosenNames(supplier) {
+  const offers = toArr(supplier?.productsServices?.offerings)
+  if (!supplierOfferingIds(supplier).length) return null
+  return ` ${offers.map((o) => getLeafById(canonicalLeafId(o?.taxonomyLeafId))?.category || `${o?.name || ""} ${o?.customCategoryRequest || ""}`).join(" ; ").toLowerCase()} `
+}
 export function calculateCategoryMatch(application, supplier) {
   const wanted = requestOfferingIds(application).map(getLeafById).filter(Boolean)
   if (!wanted.length) return calculateTextCategoryMatch(application, supplier)
@@ -247,7 +254,8 @@ export function calculateCategoryMatch(application, supplier) {
   const theirs = supplierOfferingIds(supplier)
   const theirLeaves = theirs.map(getLeafById).filter(Boolean)
   const text = ` ${extractSupplierDescriptiveText(supplier)} `
-  const said = (term) => term.length > 2 && new RegExp(`(^|[^a-z0-9])${term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(e?s)?([^a-z0-9]|$)`).test(text)
+  const names = chosenNames(supplier)
+  const said = (term) => term.length > 2 && new RegExp(`(^|[^a-z0-9])${term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(e?s)?([^a-z0-9]|$)`).test(names && !/[^a-z0-9]/.test(term.trim()) ? names : text)
 
   const matches = []
   const unmatched = []
@@ -273,19 +281,32 @@ export function calculateCategoryMatch(application, supplier) {
   return { score, matches, unmatched, keywordMatches, offeringFit: per }
 }
 
+/**
+ * Where a supplier says it works, in plain lower case, from every place the profile asks. `everywhere` when it covers the whole
+ * country. A supplier whose only answer is that it is in South Africa hasn't said where it works, so `places` is empty.
+ */
+export function supplierPlaces(supplier) {
+  const e = supplier?.entityOverview || {}
+  const ps = supplier?.productsServices || {}
+  const plain = (...answers) => answers.flatMap(toArr).filter((x) => typeof x === "string" && x.trim()).map((x) => x.toLowerCase().replace(/[_-]/g, " ").replace(/\s+/g, " ").trim())
+  const serves = plain(e.operatingProvinces, e.regionCovered, e.serviceArea, ps.serviceAreas, ps.deliveryAreas)
+  const all = [...plain(e.location, e.province, e.country), ...serves]
+  return {
+    places: [...new Set(all.filter((p) => !/^(republic of )?south africa$/.test(p)))],
+    everywhere: serves.includes("south africa") || all.some((p) => /\bnational|countrywide|all provinces|anywhere|africa wide|sadc/.test(p)),
+    inSouthAfrica: all.some((p) => SA_PLACES.some((x) => p.includes(x))),
+  }
+}
+
 export function calculateLocationMatch(application, supplier) {
   const appLocation =
     application?.matchingPreferences?.location || application?.requestOverview?.location || ""
   if (!appLocation) return 1
-  const ps = supplier?.productsServices || {}
-  const places = [supplier?.entityOverview?.location, supplier?.entityOverview?.country, supplier?.entityOverview?.province, ...toArr(ps.serviceAreas), ...toArr(ps.deliveryAreas), ...toArr(supplier?.entityOverview?.serviceArea)]
-    .filter((x) => typeof x === "string" && x.trim()).map((x) => x.toLowerCase())
-  if (!places.length) return 0.5
-  const want = appLocation.toLowerCase().trim()
-  if (places.some((p) => p.includes(want) || want.includes(p))) return 1
-  if (places.some((p) => /national|countrywide|all provinces|africa-wide|sadc/.test(p))) return 1
-  if (want === "south africa" && places.some((p) => SA_PLACES.some((x) => p.includes(x)))) return 1
-  return 0
+  const { places, everywhere, inSouthAfrica } = supplierPlaces(supplier)
+  const want = appLocation.toLowerCase().replace(/[_-]/g, " ").replace(/\s+/g, " ").trim()
+  if (everywhere || places.some((p) => p.includes(want) || want.includes(p))) return 1
+  if (want === "south africa" && inSouthAfrica) return 1
+  return places.length ? 0 : 0.5
 }
 
 const SA_PLACES = ["gauteng", "limpopo", "mpumalanga", "kwazulu", "kzn", "western cape", "eastern cape", "northern cape", "north west", "free state", "johannesburg", "pretoria", "durban", "cape town", "polokwane", "rustenburg", "kimberley", "mbombela", "nelspruit", "bloemfontein", "gqeberha", "sandton", "centurion", "midrand", "witbank", "emalahleni", "middelburg", "secunda", "south africa"]

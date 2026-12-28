@@ -7,7 +7,7 @@
  * Ownership and B-BBEE play no part: a tender has no such question, and nothing may favour any group unless the buyer asks.
  */
 import { activeLeaves, suggestOfferings } from "../smses/UniversalProfile/taxonomyData";
-import { calculateCategoryMatch, categoryRelevanceFactor, extractSupplierDescriptiveText } from "../smses/MySupplierMatches/supplierMatching";
+import { calculateCategoryMatch, categoryRelevanceFactor, extractSupplierDescriptiveText, supplierPlaces } from "../smses/MySupplierMatches/supplierMatching";
 import { docStatusFrom } from "../smses/UniversalProfile/documentFacts";
 import { turnoverBand } from "../smses/UniversalProfile/companySummary";
 import { annualRevenueRand } from "../utils/revenueFigures";
@@ -48,8 +48,6 @@ export const offerOnly = (profile) => (profile?.productsServices?.targetMarket ?
 /** Has it said what it sells? Without that there is nothing to match. */
 export const saysWhatItSells = (profile) => !!extractSupplierDescriptiveText(offerOnly(profile));
 
-const list = (v) => (Array.isArray(v) ? v : v ? [v] : []);
-const plain = (v) => String(v).toLowerCase().replace(/_/g, " ");
 
 function offerFit(tender, profile) {
   const inTitle = suggestOfferings(tender.title || "", { limit: 3 }).map((l) => l.id);
@@ -64,11 +62,11 @@ function offerFit(tender, profile) {
 
 function placeFit(tender, profile) {
   if (!tender.province) return 1;
-  const e = profile.entityOverview || {};
-  const ps = profile.productsServices || {};
-  const places = [e.province, e.location, e.regionCovered, e.operatingProvinces, e.serviceArea, ps.serviceAreas, ps.deliveryAreas].flatMap(list).filter((x) => typeof x === "string" && x.trim()).map(plain);
+  const { places, everywhere } = supplierPlaces(profile);
+  if (everywhere) return 1;
   if (!places.length) return null;
-  return places.some((p) => p.includes(plain(tender.province)) || /national|countrywide|all provinces|anywhere/.test(p)) ? 1 : 0.25;
+  const want = String(tender.province).toLowerCase().replace(/[_-]/g, " ");
+  return places.some((p) => p.includes(want)) ? 1 : 0.25;
 }
 
 function sizeFit(tender, profile) {
