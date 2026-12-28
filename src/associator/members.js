@@ -1,10 +1,14 @@
 /**
  * An association's own members: SMEs/NGOs that said in their profile that they belong to it.
  * The link is the association's name, saved on both sides, as the Member Ecosystem pages use it.
+ *
+ * An association sees each member's company summary, never the full profile (product owner, 28 Dec 2026): no email, phone,
+ * address, exact turnover or files. It writes to members through BIG Messages. Members being deleted have no summary.
  */
-import { collection, doc, getDoc, getDocs, query, where } from "firebase/firestore"
+import { doc, getDoc } from "firebase/firestore"
 import { db } from "../firebaseConfig"
-import { visibleDocs } from "../utils/listable"
+import { loadCompanySummaries } from "../services/companySummary"
+import { turnoverText } from "../utils/turnoverForMatching"
 
 const first = (v) => (Array.isArray(v) ? v[0] : v)
 export const label = (v) => {
@@ -14,7 +18,11 @@ export const label = (v) => {
 
 export function toMember(id, d = {}) {
   const e = d.entityOverview || {}
-  return { id, name: e.tradingName || e.registeredName || "No name on file", sector: label(first(e.economicSectors)), province: label(first(e.operatingProvinces) || e.province) }
+  return {
+    id, name: e.tradingName || e.registeredName || "No name on file", sector: label(first(e.economicSectors)), province: label(first(e.operatingProvinces) || e.province),
+    size: label(e.entitySize), type: label(e.legalStructure), employees: e.fullTimeEmployees || e.employeeCount || "", turnover: turnoverText(d),
+    bbbee: label(d.legalCompliance?.bbbeeLevel), documents: d.documentsOnFile || [], company: d,
+  }
 }
 
 /** Members counted by one answer, largest first. Blank answers are counted as "Not given". */
@@ -29,10 +37,9 @@ export async function loadMembers(uid) {
   const own = await getDoc(doc(db, "universalProfiles", uid))
   const name = own.exists() ? own.data().entityOverview?.industryAssociation || "" : ""
   if (!name) return { name: "", members: [] }
-  const snap = await getDocs(query(collection(db, "universalProfiles"), where("entityOverview.memberOfAssociation", "==", "yes")))
-  const members = visibleDocs(snap.docs)
-    .filter((d) => d.id !== uid && [].concat(d.data().entityOverview?.industryAssociations || []).includes(name))
-    .map((d) => toMember(d.id, d.data()))
+  const members = (await loadCompanySummaries())
+    .filter((c) => c.id !== uid && c.entityOverview?.memberOfAssociation === "yes" && [].concat(c.entityOverview.industryAssociations || []).includes(name))
+    .map((c) => toMember(c.id, c))
     .sort((a, b) => a.name.localeCompare(b.name))
   return { name, members }
 }
