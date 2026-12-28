@@ -1,7 +1,8 @@
 /**
- * What happens on day 30 to every kind of record about a member (product owner's rule, 28 Dec 2026):
- * - market data is never removed, it is made anonymous. Market data is what BIG Insights and My Portfolio read;
- * - all personal data goes, and so does everything those two don't use;
+ * What happens on day 30 to every kind of record about a member (product owner, 28 Dec 2026):
+ * - everything that isn't personal is kept for now, made anonymous, because BIG Insights and My Portfolio aren't final yet;
+ * - all personal data goes: names, contact details, ID numbers, free text, messages and files;
+ * - payment records stay exactly as they are;
  * - contracts and term sheets that another member holds stay as they are.
  *
  * Adding a new collection? Put its name in one of the lists below. A test (memberRecords.test.js) fails until you do.
@@ -31,12 +32,12 @@ export const KEPT_WITH = {
 }
 
 /**
- * Deleted with a profile: `{name}/{uid}`, `{name}/{uid}_...`, any record whose userId is the member, and everything
- * saved below them (the whole digital twin, the Growth Suite, details read from CVs).
+ * Made anonymous with a profile: `{name}/{uid}`, `{name}/{uid}_...`, any record whose userId is the member, and everything
+ * saved below them (the whole digital twin and the Growth Suite).
  */
-export const DELETED_WITH = {
+export const ANONYMISED_WITH = {
   universalProfiles: [
-    "mos", "digitalTwinTenants", "userCVData", "companySummaries", "investorSmeAccess", "smeAccess",
+    "mos", "digitalTwinTenants",
     "financialData", "peopleData", "marketingData", "operationalKpis", "esgData", "dividend-history", "turnoverData", "employeeComposition",
     "governance", "governanceCalendar", "boardDirectors", "policies", "policyProcedures", "recoveryAreas", "risks", "riskData", "milestones", "smes",
     "visionMission", "businessModelCanvas", "adjustments", "chartPreferences", "campaign-roi", "creditAnalyses", "legitimacyVerdicts",
@@ -46,35 +47,37 @@ export const DELETED_WITH = {
     "combinedEvaluations", "capitalNavigationEvaluations", "fundabilityEvaluations", "profileEvaluations", "leadershipEvaluations",
   ],
   internProfiles: [
-    "internSummaries", "InternSummaryReports", "aiAcademicEvaluation", "aiPresentationEvaluation",
+    "InternSummaryReports", "aiAcademicEvaluation", "aiPresentationEvaluation",
     "aiProfessionalSkillsEvaluation", "aiWorkExperienceEvaluation",
   ],
 }
-/** Company working records below users/{uid}, deleted with the company profile. The rest of users/{uid} goes with the last role. */
+/** Deleted with a profile, found the same way: details read from CVs, the cards other members see, and who may read what. */
+export const DELETED_WITH = {
+  universalProfiles: ["userCVData", "companySummaries", "investorSmeAccess", "smeAccess"],
+  internProfiles: ["internSummaries"],
+}
+/** Company working records below users/{uid}, made anonymous with the company profile. The rest of users/{uid} follows with the last role. */
 export const COMPANY_BELOW_USER = [
   "aiAnalyses", "cachedAnalyses", "companyHealth", "companyHealthAnalyses", "companyState", "costAgilityAnalyses", "esgAnalyses", "financialData",
   "liquidityAnalyses", "marketStructureAnalyses", "metricAnalyses", "peopleAnalyses", "performanceAnalyses", "pipelineDeals", "pipelineRecords",
   "riskAnalyses", "savedAnalyses", "savedCompanyHealthAnalyses", "savedESGAnalyses", "savedPeopleAnalyses", "savedRiskAnalyses", "solvencyScores", "summary",
 ]
 
-/** Deleted with the last role, found the same three ways. */
-export const DELETED_WITH_ACCOUNT = [
-  "userPreferences", "paymentMethods", "calendarFeeds", "publicProfiles", "userContacts", "growthSuite", "aiCaseStudyPrompts", "smeProfiles",
-  "sponsorProfiles", "businessCards", "catalystLeads", "cmfNotes", "notifications", "taxonomySuggestions", "responsivenessMetrics",
-]
-/** Deleted with the last role: the member's own working lists, by the field that names the owner. */
-export const DELETED_BY_FIELD = {
-  notifications: ["recipientId"],
+/** Made anonymous with the last role, found the same three ways. */
+export const ANONYMISED_WITH_ACCOUNT = ["userPreferences", "growthSuite", "aiCaseStudyPrompts", "smeProfiles", "sponsorProfiles", "cmfNotes", "taxonomySuggestions", "responsivenessMetrics"]
+/** Made anonymous with the last role: the member's own working lists, by the field that names the owner. */
+export const ANONYMISED_BY_FIELD = {
   cohortNotes: ["catalystId"], investorNotes: ["investorId"], managedGroups: ["cmfUserId"], managedSMEs: ["cmfUserId"],
   cmfOnboardingDrafts: ["facilitatorId"], vaultDocuments: ["ownerId"], procurementInteractions: ["buyerId"], investorFirms: ["ownerId"],
   smseFundingMatches: ["smeId", "userId"], smseAdvisoryMatches: ["smeId", "userId"], internMatchResults: ["smeId", "userId", "internId", "applicantId"],
 }
-/** Kept with the last role as an anonymous copy under the member's id. */
-export const KEPT_WITH_ACCOUNT = ["billingProfiles", "subscriptions"]
+/** Deleted with the last role: contact cards, saved cards, private links, notices. Nothing in them but personal details. */
+export const DELETED_WITH_ACCOUNT = ["paymentMethods", "calendarFeeds", "publicProfiles", "userContacts", "businessCards", "catalystLeads", "notifications"]
+export const DELETED_BY_FIELD = { notifications: ["recipientId"] }
 
 /** The member's own requests: what was asked for, when and for how much stays; the words, names and files go. By userId, or saved under the member's id. */
 export const OWN_REQUESTS = ["fundingApplicationsV2", "fundingRequests", "advisoryApplicationsV2", "advisoryApplications", "internApplicationsV2", "productApplications"]
-/** AI match lists saved under a request's id: deleted. */
+/** AI match lists saved under a request's id: made anonymous. */
 export const BY_REQUEST = ["aiSecondaryMatches", "aiAdvisorMatches", "aiAdvisoryMatches"]
 
 /** Records two members share: the other member keeps theirs, without this member's name, email or phone. */
@@ -86,7 +89,7 @@ export const SHARED_RECORDS = [
   "supplierReviews", "internshipRatings", "internReviews", "InternToSmsesRatings", "ratings",
   "cmfNotes", "cohortNotes", "investorNotes",
 ]
-/** Calendars: a meeting with another member stays in their calendar without the name; an event nobody else is in is deleted. */
+/** Calendars: a meeting with another member stays in their calendar without the name; an event nobody else is in is made anonymous. */
 export const CALENDARS = ["smeCalendarEvents", "calendarEvents", "internCalendarEvents", "supplierCalendarEvents"]
 
 /** Handled by their own steps in deletionSteps.js. */
@@ -95,11 +98,12 @@ export const OWN_STEP = ["users", "messages", "opportunities", "tenderBids", "te
 /** Not removed, and why. */
 export const LEFT_ALONE = {
   "contracts and term sheets stay (product owner, 28 Dec 2026)": ["ndas", "shared_nda"],
-  "payment and consent records: how long to keep them is a question for legal": [
-    "growthToolsPurchases", "payments", "orders", "cards", "voucherPurchases", "voucherRedemptions", "disputes", "termsAcceptance",
+  "payment records must be kept (product owner, 28 Dec 2026)": [
+    "billingProfiles", "subscriptions", "growthToolsPurchases", "payments", "orders", "cards", "voucherPurchases", "voucherRedemptions", "disputes",
   ],
+  "proof that the member accepted the terms: how long to keep it is a question for legal": ["termsAcceptance"],
   "not about one member": [
-    "adminTemplates", "admin_content", "admin_structure", "articles", "betaSignups", "doc_governance_checklist", "esdCohorts",
+    "adminTemplates", "admin_content", "admin_structure", "articles", "betaSignups", "deletionTrials", "doc_governance_checklist", "esdCohorts",
     "growth_content", "growth_structure", "ops_content", "ops_structure", "partners_content", "partners_data", "partners_structure",
     "pilots_content", "pilots_structure", "product_content", "product_structure", "qa_content", "qa_notifications", "reports_content",
     "reports_structure", "sprints", "sprint_tasks", "tech_content", "test", "universityRequests", "users_content", "users_structure", "vouchers",
