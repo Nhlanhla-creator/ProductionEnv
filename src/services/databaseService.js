@@ -6,7 +6,19 @@ import { productionApp } from '../productionConfig';
 
 class DatabaseService {
   constructor() {
-    this.currentDatabase = localStorage.getItem('selectedDatabase') || 'testing';
+    // For this visit only: a choice kept for good left the admin lists on live data without anyone noticing.
+    this.currentDatabase = sessionStorage.getItem('selectedDatabase') || 'testing';
+    localStorage.removeItem('selectedDatabase');
+  }
+
+  /** On bigmarketplace.africa the site's own database is the live one, so there is nothing to switch to. */
+  onLiveSite() {
+    return testingDb?.app?.options?.projectId === productionApp?.options?.projectId;
+  }
+
+  /** Are the admin lists showing real members? */
+  showsLiveData() {
+    return this.onLiveSite() || this.currentDatabase === 'production';
   }
 
   getCurrentDatabase() {
@@ -16,7 +28,7 @@ class DatabaseService {
   setDatabase(databaseType) {
     if (databaseType === 'testing' || databaseType === 'production') {
       this.currentDatabase = databaseType;
-      localStorage.setItem('selectedDatabase', databaseType);
+      sessionStorage.setItem('selectedDatabase', databaseType);
       return true;
     }
     return false;

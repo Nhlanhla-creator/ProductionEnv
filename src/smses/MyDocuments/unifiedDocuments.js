@@ -128,7 +128,7 @@ function Row({ label, why, cat, h, readOnly, uploading, places = DEFAULT_PLACES 
   );
 }
 
-export default function UnifiedDocuments({ h, readOnly = false, uploading = false, requiredSet = null, viewerName = "", tabs: tabsOverride = null }) {
+export default function UnifiedDocuments({ h, readOnly = false, uploading = false, requiredSet = null, viewerName = "", tabs: tabsOverride = null, planNote = true }) {
   const [me, setMe] = useState({ interests: [], plan: "Free", loaded: readOnly });
   useEffect(() => {
     if (readOnly) return undefined;
@@ -141,7 +141,7 @@ export default function UnifiedDocuments({ h, readOnly = false, uploading = fals
   const tabs = requiredSet && requiredSet.length ? [{ id: "required", title: "Required by the programme", color: "#372C27", intro: `The documents ${viewerName ? `${viewerName}'s ` : "this "}programme requires.`, cats: [["Required", requiredSet.map((l) => [l, "Required by the programme"])]] }, ...(tabsOverride || TABS)] : (tabsOverride || TABS);
   const places = tabsOverride ? placesFor(tabs) : DEFAULT_PLACES;
   const startTab = requiredSet && requiredSet.length ? "required" : me.interests.includes("procurementMatchmaking") ? "passport" : me.interests.includes("fundingMatchmaking") ? "fund" : "big";
-  const startCat = startTab === "passport" ? "Government tenders" : "All";
+  const startCat = startTab === "passport" && tabs.some((t) => t.id === "passport") ? "Government tenders" : "All";
   const [tab, setTab] = useState(null);
   const [cat, setCat] = useState("All");
   const [status, setStatus] = useState("all");
@@ -192,7 +192,7 @@ export default function UnifiedDocuments({ h, readOnly = false, uploading = fals
             <select aria-label="Status" value={status} onChange={(e) => { if (!tab) setTab(active.id); setStatus(e.target.value); }} style={{ border: `1px solid ${C.line}`, borderRadius: 8, padding: "6px 8px", fontSize: 13, fontFamily: "inherit", color: C.ink, background: "#fff" }}><option value="all">All statuses</option><option value="missing">Missing</option><option value="rejected">Needs attention</option><option value="checking">Being checked</option><option value="verified">Checked</option></select>
             <input type="search" aria-label="Search documents" placeholder="Search documents" value={q} onChange={(e) => setQ(e.target.value)} style={{ border: `1px solid ${C.line}`, borderRadius: 8, padding: "6px 8px", fontSize: 13, fontFamily: "inherit", minWidth: 200 }} />
             <span style={{ fontSize: 12, color: C.muted, marginLeft: "auto" }}>{rows.length} document{rows.length === 1 ? "" : "s"}</span>
-            {!readOnly && me.plan === "Free" && <span style={{ fontSize: 12, color: C.muted, flexBasis: "100%" }}>{tabsOverride
+            {!readOnly && planNote && me.plan === "Free" && <span style={{ fontSize: 12, color: C.muted, flexBasis: "100%" }}>{tabsOverride
               ? <>On the {planLabel("Free")} plan you can upload, and expiry dates and warnings show on every plan. Document checks come with {planLabel("Verified")} and above.</>
               : <>On the {planLabel("Free")} plan you can upload. Checks, expiry tracking and alerts come with {planLabel("Verified")} and above.</>}</span>}
           </div>
