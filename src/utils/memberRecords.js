@@ -107,8 +107,8 @@ export const LEFT_ALONE = {
 }
 
 /**
- * Not here on purpose: termsheets, support_termsheets and internship_termsheets are filed under the other side's id, so what is in
- * this member's folder was uploaded by somebody else about them, and stays (product owner, 28 Dec 2026).
+ * Not here on purpose: termsheets and support_termsheets are filed under the other side's id, so what is in this member's folder was
+ * uploaded by somebody else about them; internship_termsheets holds contracts an intern still has. They stay (product owner, 28 Dec 2026).
  * File folders. "name" means name/{uid}; a folder that several roles share is written out with {uid} in it.
  */
 export const ROLE_FOLDERS = {
