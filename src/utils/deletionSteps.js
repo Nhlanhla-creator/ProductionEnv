@@ -37,7 +37,7 @@ export const ROLE_RECORDS = {
   programsponsor: ["programSponsorProfiles"],
   advisor: ["advisorProfiles"],
   intern: ["internProfiles"],
-  associator: ["associatorProfiles"],
+  associator: ["universalProfiles"], // the same record as SME/NGO and Corporate
 }
 /** Records under the member's id that belong to the whole account, removed with the last role. */
 const ACCOUNT_RECORDS = [
@@ -185,7 +185,17 @@ export function noticeText(item, notice, { run = "manual", result = null } = {})
   }
 }
 
-const sameRecords = (roles) => [...new Set(roles.flatMap((r) => ROLE_RECORDS[normaliseRoles([r])[0]] || []))]
+export const sameRecords = (roles) => [...new Set(roles.flatMap((r) => ROLE_RECORDS[normaliseRoles([r])[0]] || []))]
+/**
+ * An association shares universalProfiles with SME/NGO and Corporate, but no member list shows it, so it never keeps
+ * that record visible. When it is the only role left on the record, only the sections its own profile page saves stay.
+ */
+export const isAssociation = (role) => canon(role) === "associator"
+const ASSOCIATION_FIELDS = ["entityOverview", "contactDetails", "declarationConsent"]
+const associationPart = (data) => ({
+  ...Object.fromEntries(ASSOCIATION_FIELDS.filter((f) => data[f] !== undefined).map((f) => [f, data[f]])),
+  isAssociation: true, userType: "association",
+})
 const corporateIn = (roles) => roles.some((r) => canon(r) === "procurement")
 const supplierIn = (roles) => roles.some((r) => canon(r) === "sme")
 
@@ -238,14 +248,23 @@ export async function removeRoles(store, uid, roles, { now = Date.now(), force =
 
   // 1. The member's own records: replaced by the anonymous copy, unless a remaining role still uses them.
   const keep = new Set(sameRecords(remaining))
-  const own = sameRecords(roles).filter((c) => !keep.has(c)).concat(wholeAccount ? ACCOUNT_RECORDS : [])
+  const shared = new Set(sameRecords(remaining.filter((r) => !isAssociation(r))))
+  const own = sameRecords(roles).filter((c) => !shared.has(c)).concat(wholeAccount ? ACCOUNT_RECORDS : [])
   for (const name of own) {
     try {
       const s = await store.get([name, uid])
       if (!s.exists) continue
-      await store.set([name, uid], anonymousProfile(s.data, { roles, at }))
+      await store.set([name, uid], { ...anonymousProfile(s.data, { roles, at }), ...(keep.has(name) ? associationPart(s.data) : {}) })
       report.records++
     } catch (error) { report.problems.push(`${name}: ${error?.message || error}`) }
+  }
+
+  // 1a. The association goes but SME/NGO or Corporate stays: take the association mark off, or the record is never listed as a supplier.
+  if (roles.some(isAssociation) && shared.has("universalProfiles")) {
+    try {
+      const s = await store.get(["universalProfiles", uid])
+      if (s.exists && s.data.isAssociation === true) { await store.update(["universalProfiles", uid], { isAssociation: false, userType: "" }); report.records++ }
+    } catch (error) { report.problems.push(`universalProfiles: ${error?.message || error}`) }
   }
 
   // 1b. The intern's summary card, which companies read. It holds only personal details, so it goes altogether.

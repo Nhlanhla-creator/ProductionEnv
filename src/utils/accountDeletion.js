@@ -25,7 +25,7 @@
 import { doc, getDoc, setDoc, updateDoc, collection, query, where, getDocs, deleteDoc, deleteField, serverTimestamp } from "firebase/firestore"
 import { auth, db, storage } from "../firebaseConfig"
 import { normaliseRoles } from "./roleRoutes"
-import { ROLE_RECORDS, SIGN_IN_DAYS, REMOVE_DAYS, listRoles, roleDeletion, isOneOf, hasAdminRole, pendingItem, removeRoles } from "./deletionSteps"
+import { ROLE_RECORDS, sameRecords, isAssociation, SIGN_IN_DAYS, REMOVE_DAYS, listRoles, roleDeletion, isOneOf, hasAdminRole, pendingItem, removeRoles } from "./deletionSteps"
 
 export { SIGN_IN_DAYS, REMOVE_DAYS, roleLabel, isOneOf, listRoles, roleDeletion, noticesDue, noticeText, formatDay } from "./deletionSteps"
 
@@ -65,8 +65,6 @@ export function rolesToOpen(userData, now = Date.now()) {
   const { open, closed, nothingOpen, anonymised } = accountDeletionState(userData, now)
   return { active: isAdmin ? ["Admin", ...open] : open, closed, nothingOpen: anonymised || (nothingOpen && !isAdmin) }
 }
-
-const sameRecords = (roles) => [...new Set(roles.flatMap((r) => ROLE_RECORDS[normaliseRoles([r])[0]] || []))]
 
 async function markRecords(database, uid, roles, fields) {
   for (const name of sameRecords(roles)) {
@@ -133,8 +131,9 @@ export async function scheduleDeletion(uid, roles, { by = "self", byUid = null, 
   changes.deletionRoles = [...new Set([...already, ...roles])]
   await updateDoc(ref, changes)
   // Roles that keep the same record (SME and Corporate share universalProfiles) are only hidden once all of them go.
+  // An association saves there too, but isn't shown to others, so keeping it doesn't keep the SME/NGO visible.
   const keeping = listRoles(data).filter((r) => !isOneOf(r, changes.deletionRoles))
-  const keepRecords = new Set(sameRecords(keeping))
+  const keepRecords = new Set(sameRecords(keeping.filter((r) => !isAssociation(r))))
   const hide = roles.filter((r) => !(ROLE_RECORDS[normaliseRoles([r])[0]] || []).every((c) => keepRecords.has(c)))
   await markRecords(database, uid, hide, { deletionPending: true, deletionRemoveOn: removeOn })
   if (internIn(roles)) await setInternCardHidden(database, uid, true)
@@ -162,7 +161,10 @@ export async function restoreRoles(uid, roles, database = db) {
   // The old Settings delete wrote a top-level deletedAt; restoring clears it too.
   if (data.deletedAt) changes.deletedAt = deleteField()
   await updateDoc(ref, changes)
-  await markRecords(database, uid, roles, { deletionPending: deleteField(), deletionRemoveOn: deleteField() })
+  // Keeping only the association doesn't show an SME/NGO or corporate that is still being deleted on the same record.
+  const stillHidden = new Set(sameRecords(left))
+  const show = roles.filter((r) => !isAssociation(r) || !sameRecords([r]).some((c) => stillHidden.has(c)))
+  await markRecords(database, uid, show, { deletionPending: deleteField(), deletionRemoveOn: deleteField() })
   if (internIn(roles)) await setInternCardHidden(database, uid, false)
   if (corporateIn(roles)) {
     try { await setTendersPaused(uid, false, database) } catch (error) { console.warn("Couldn't bring the tenders back:", error?.message || error) }
