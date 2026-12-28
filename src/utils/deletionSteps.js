@@ -301,6 +301,22 @@ export async function removeRoles(store, uid, roles, { now = Date.now(), force =
     } catch (error) { report.problems.push(`internSummaries: ${error?.message || error}`) }
   }
 
+  // 1d. The intern's university choice (catalyst round step 3). Sharing stops and nothing personal stays:
+  // only which university it was is kept, anonymously, for BIG Insights and portfolio figures.
+  if (roles.some((r) => canon(r) === "intern")) {
+    try {
+      const link = await store.get(["universityLinks", uid])
+      if (link.exists) {
+        const d = link.data || {}
+        await store.set(["universityLinks", uid], {
+          universityId: d.universityId || null, universityName: d.universityName || null, otherName: d.otherName || null,
+          share: false, anonymised: true, anonymisedAt: new Date(now).toISOString(),
+        })
+        report.records++
+      }
+    } catch (error) { report.problems.push(`universityLinks: ${error?.message || error}`) }
+  }
+
   // 2. Other members' records: their deal stays, the member's name becomes "Former member".
   if (wholeAccount) {
     for (const name of LINKED_RECORDS) {
