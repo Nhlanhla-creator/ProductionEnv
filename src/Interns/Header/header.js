@@ -1,5 +1,5 @@
 import Header from "../../components/profile/header/Header"
-import Notifications from '../Notification'
+import Notifications from '../InternBell'
 import { useHeaderProfile } from "../../hooks/useHeaderProfile"
 import { useMessages } from "../../hooks/useMessages"
 import { useRoles } from "../../hooks/useRoles"
