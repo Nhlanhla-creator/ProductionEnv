@@ -3,6 +3,7 @@ import { onAuthStateChanged } from "firebase/auth"
 import { doc, getDoc, onSnapshot } from "firebase/firestore"
 import { auth, db } from "../firebaseConfig"
 import { getDisplayName, getLogoFromData } from "../utils/profileHelpers"
+import { signUpName } from "../utils/signUpName"
 
 /**
  * Custom hook to fetch header-specific user profile data with real-time updates
@@ -55,6 +56,8 @@ export function useHeaderProfile(
               setProfileLogo(null)
             }
             setLoading(false)
+            const data = snap.exists() ? snap.data() : null
+            signUpName(db, collection, targetId, data).then((n) => { if (n) setUserName(n) })
           },
           (err) => {
             console.error("Error listening to header profile:", err)

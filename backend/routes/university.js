@@ -20,7 +20,7 @@ const isUniversityRecord = (d) => Array.isArray(d?.catalystTypes) && d.catalystT
 const leaving = (d) => d?.deletionPending === true || d?.anonymised === true;
 const nameOf = (profile, user) => {
   const e = profile?.formData?.entityOverview || {};
-  return (e.tradingName || e.registeredName || user?.companyName || user?.displayName || "").trim();
+  return (e.tradingName || e.registeredName || user?.companyName || user?.organisationName || user?.username || user?.displayName || "").trim();
 };
 
 /** Every university on BIG, from the kinds saved at sign-up or on the catalyst profile. */
@@ -86,7 +86,13 @@ router.get("/list", requireUser, withDb(async (db, req, res) => {
 
 router.get("/link", requireUser, withDb(async (db, req, res) => {
   const s = await db.collection("universityLinks").doc(req.user.uid).get();
-  res.json({ success: true, link: s.exists ? s.data() : null });
+  const link = s.exists ? s.data() : null;
+  // The university's name as it is now, not as it was when the student saved (it may have filled in its profile since).
+  if (link?.universityId) {
+    const uni = (await universities(db)).find((u) => u.id === link.universityId);
+    if (uni) link.universityName = uni.name;
+  }
+  res.json({ success: true, link });
 }));
 
 router.post("/link", requireUser, withDb(async (db, req, res) => {

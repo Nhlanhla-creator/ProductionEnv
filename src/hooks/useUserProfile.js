@@ -3,6 +3,7 @@ import { onAuthStateChanged } from "firebase/auth"
 import { doc, getDoc } from "firebase/firestore"
 import { auth, db } from "../firebaseConfig"
 import { getDisplayName } from "../utils/profileHelpers"
+import { signUpName } from "../utils/signUpName"
 
 /**
  * Custom hook to fetch user profile data
@@ -35,7 +36,10 @@ export function useUserProfile(collection, nameField, fallback = "User", customD
             userDocSnap = await getDoc(doc(db, "universalProfiles", customDocId || currentUser.uid))
           }
           
-          if (userDocSnap.exists()) {
+          const fromSignUp = await signUpName(db, collection, customDocId || currentUser.uid, userDocSnap.exists() ? userDocSnap.data() : null)
+          if (fromSignUp) {
+            setUserName(fromSignUp)
+          } else if (userDocSnap.exists()) {
             const data = userDocSnap.data()
             
             // First try entityOverview or fundManageOverview trading / registered name
