@@ -6,6 +6,7 @@
 import React, { useCallback, useEffect, useState } from "react"
 import { FONT, INK, KIT_CSS, STATUS, TYPE, ui } from "../../design/kit"
 import { loadPendingDeletions, restoreRoles, removePersonalData, roleLabel, formatDay } from "../../utils/accountDeletion"
+import DeletionTrial from "./DeletionTrial"
 import { askServerToSaveSummary } from "../../services/companySummary"
 
 const TAP = { minHeight: 44 }
@@ -20,26 +21,26 @@ export default function PendingDeletion() {
   const [busy, setBusy] = useState("")
   const [problem, setProblem] = useState("")
   const [done, setDone] = useState("")
+  const [loads, setLoads] = useState(0)
 
   const load = useCallback(async () => {
-    setProblem("")
-    try { setItems(await loadPendingDeletions()) } catch (e) { setProblem(`We couldn't load the list (${e?.code || e?.message || "no connection"}).`) }
+    try { setItems(await loadPendingDeletions()); setLoads((n) => n + 1) } catch (e) { setProblem(`We couldn't load the list (${e?.code || e?.message || "no connection"}).`) }
   }, [])
   useEffect(() => { load() }, [load])
 
   const restore = async (item, roles) => {
     if (!window.confirm(`Restore ${roles.map(roleLabel).join(", ")} for ${item.name}? They can sign in again and other members see them again.`)) return
-    setBusy(item.uid); setDone("")
+    setBusy(item.uid); setDone(""); setProblem("")
     try { await restoreRoles(item.uid, roles); await askServerToSaveSummary(item.uid); setDone(`Restored ${item.name}.`) } catch (e) { setProblem(`Not restored: ${e?.message || e}`) }
     setBusy(""); load()
   }
   const remove = async (item, roles) => {
-    if (!window.confirm(`Remove the personal data of ${item.name} (${roles.map(roleLabel).join(", ")})?\n\nNames, contacts, documents and messages go for good. Anonymous figures stay in BIG Insights. This can't be undone.`)) return
-    setBusy(item.uid); setDone("")
+    if (!window.confirm(`Remove the personal data of ${item.name} (${roles.map(roleLabel).join(", ")})?\n\nNames, contact details, documents, messages and free text go for good. Figures stay without a name. Payment records are kept as they are. This can't be undone.`)) return
+    setBusy(item.uid); setDone(""); setProblem("")
     try {
-      const r = await removePersonalData(item.uid, roles)
-      setDone(`${item.name}: ${r.records} records made anonymous, ${r.linked} other members' records updated, ${r.messages} messages and ${r.files} files removed${r.tenders ? `, ${r.tenders} tender records dealt with` : ""}.${r.finished && r.wholeAccount ? " The sign-in account stays until the server step (it still holds the email)." : ""}${r.problems.length ? ` Not finished, so it stays in this list to try again. Not done: ${r.problems.join("; ")}` : ""}`)
-    } catch (e) { setProblem(`Nothing removed: ${e?.message || e}`) }
+      const r = await removePersonalData(item.uid)
+      setDone(`${item.name}: ${r.records} records removed or made anonymous, ${r.linked} other members' records updated, ${r.messages} messages and ${r.files} files removed${r.tenders ? `, ${r.tenders} tender records dealt with` : ""}.${r.signInRemoved ? " The sign-in account was deleted too." : ""}${!r.finished ? ` Not finished, so it stays in this list to try again. Not done: ${r.problems.join("; ")}` : r.problems.length ? ` Not done: ${r.problems.join("; ")}` : ""}`)
+    } catch (e) { setProblem(e?.message || "Nothing was removed.") }
     setBusy(""); load()
   }
 
@@ -65,7 +66,7 @@ export default function PendingDeletion() {
               </div>
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                 <button type="button" disabled={busy === item.uid} onClick={() => restore(item, item.roles.map((r) => r.role))} style={{ ...ui.button, ...TAP }}>Restore</button>
-                {due.length > 0 && <button type="button" disabled={busy === item.uid} onClick={() => remove(item, due)} style={{ ...ui.primary, background: STATUS.bad, borderColor: STATUS.bad, ...TAP }}>Remove personal data</button>}
+                {due.length > 0 && <button type="button" disabled={busy === item.uid} onClick={() => remove(item, due)} style={{ ...ui.primary, background: STATUS.bad, borderColor: STATUS.bad, ...TAP }}>{busy === item.uid ? "Working…" : "Remove personal data"}</button>}
               </div>
             </div>
             {item.roles.map((r) => {
@@ -83,6 +84,7 @@ export default function PendingDeletion() {
           </section>
         )
       })}
+      <DeletionTrial changed={loads} onChange={load} />
     </div>
   )
 }

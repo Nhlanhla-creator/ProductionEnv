@@ -41,7 +41,7 @@ export default function MyStudents() {
   const shown = useMemo(() => (data?.students || []).filter((s) => !group || s.group === group), [data, group])
 
   return (
-    <main className="big-kit" style={{ padding: 24, fontFamily: FONT.body, display: "grid", gap: 20, maxWidth: 1200 }}>
+    <main className="big-kit" style={{ padding: 24, fontFamily: FONT.body, display: "grid", gap: 20, maxWidth: 1200, alignContent: "start" }}>
       <style>{KIT_CSS + MS_CSS}</style>
       <header>
         <h1 style={{ ...TYPE.h1, margin: 0, color: INK.ink }}>My Students</h1>
@@ -80,7 +80,7 @@ export default function MyStudents() {
               </p>
             </section>
           ) : (
-            <section aria-label="Students" style={{ display: "grid", gap: 10 }}>
+            <section aria-label="Students" style={{ display: "grid", gap: 10, alignContent: "start" }}>
               {group && <p style={{ ...TYPE.small, color: INK.muted, margin: 0 }}>Showing {shown.length} of {data.students.length}. <button type="button" style={ui.quiet} onClick={() => setGroup("")}>Show all</button></p>}
               {shown.map((s) => (
                 <article key={s.id} style={{ ...ui.card, padding: 16 }}>
@@ -114,7 +114,7 @@ export default function MyStudents() {
 }
 
 const MS_CSS = `
-.ms-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.ms-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: start; }
 @media (max-width: 720px) { .ms-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .ms-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px 16px; margin: 10px 0 0; }
 .ms-facts dt { font-size: 12px; font-weight: 500; color: ${INK.muted}; }

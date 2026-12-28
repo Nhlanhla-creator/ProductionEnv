@@ -5,7 +5,8 @@ import path from "path"
 import { removeRoles, reportOnly, pendingItem, dueRoles, noticesDue, noticeText } from "../deletionSteps"
 const packed = require("../../../backend/generated/deletionSteps")
 const { sourceHash } = require("../../../scripts/build-deletion-steps.cjs")
-const { runDeletions } = require("../../../backend/deletion/runDeletions")
+const { runDeletions, removeNow } = require("../../../backend/deletion/runDeletions")
+const { adminStore } = require("../../../backend/deletion/adminStore")
 
 const DAY = 24 * 60 * 60 * 1000
 const start = Date.UTC(2026, 10, 1)
@@ -33,36 +34,42 @@ function fakeDb(seed) {
     },
     delete: async () => { docs.delete(p) },
   })
-  const query = (col, filters = []) => ({
-    where: (f, op, v) => query(col, [...filters, [f, op, v]]),
+  const below = (p) => [...docs.keys()].filter((k) => k.startsWith(`${p}/`))
+  ref.below = below
+  const query = (col, filters = [], range = null) => ({
+    path: col,
+    where: (f, op, v) => query(col, [...filters, [f, op, v]], range),
+    orderBy: () => query(col, filters, range),
+    listDocuments: async () => [...new Set(below(col).map((k) => k.slice(col.length + 1).split("/")[0]))].map((id) => ({ ...ref(`${col}/${id}`) })),
+    startAt: (from) => query(col, filters, [from, "\uffff"]),
+    endAt: (to) => query(col, filters, [range[0], to]),
+    count: () => ({ get: async () => ({ data: () => ({ count: below(col).length }) }) }),
     doc: (id = `auto${++next}`) => ref(`${col}/${id}`),
     get: async () => {
-      const match = (d) => filters.every(([f, op, v]) => op === "==" ? d[f] === v : op === "in" ? v.includes(d[f]) : (d[f] || []).some((x) => v.includes(x)))
+      const match = (d) => filters.every(([f, op, v]) => op === "==" ? d[f] === v : op === "in" ? v.includes(d[f]) : op === "array-contains" ? (d[f] || []).includes(v) : (d[f] || []).some((x) => v.includes(x)))
       const found = [...docs.entries()].filter(([p, d]) => p.startsWith(`${col}/`) && !p.slice(col.length + 1).includes("/") && match(d))
+        .filter(([p]) => !range || (p.slice(col.length + 1) >= range[0] && p.slice(col.length + 1) <= range[1]))
       return { docs: found.map(([p, d]) => ({ id: p.split("/").pop(), ref: ref(p), data: () => d, get: (f) => d[f] })) }
     },
   })
   return {
     docs,
-    doc: (p) => ref(p),
+    getAll: async (...refs) => refs.map((x) => ({ exists: docs.has(x.path), ref: x, data: () => docs.get(x.path) })),
+    doc: (p) => ({ ...ref(p), listCollections: async () => [...new Set(below(p).map((k) => k.slice(p.length + 1).split("/")[0]))].map((k) => query(`${p}/${k}`)) }),
     collection: (col) => query(col),
-    batch: () => { const ops = []; return { set: (r, d) => ops.push(() => r.set(d)), commit: async () => { for (const o of ops) await o() } } },
+    recursiveDelete: async (c) => [c.path, ...below(c.path)].forEach((k) => docs.delete(k)),
+    batch: () => { const ops = []; return { set: (r, d) => ops.push(() => r.set(d)), delete: (r) => ops.push(() => r.delete()), commit: async () => { for (const o of ops) await o() } } },
   }
 }
 
-const store = (db, files = {}) => ({
-  get: async (p) => { const s = await db.doc(p.join("/")).get(); return { exists: s.exists, data: s.exists ? s.data() : null } },
-  set: (p, d) => db.doc(p.join("/")).set(d),
-  update: (p, c) => db.doc(p.join("/")).update(c),
-  remove: (p) => db.doc(p.join("/")).delete(),
-  find: async (p, filters = []) => {
-    let q = db.collection(p.join("/"))
-    filters.forEach(([f, v]) => { q = q.where(f, "==", v) })
-    return (await q.get()).docs.map((d) => ({ id: d.id, path: d.ref.path.split("/"), data: d.data() }))
+/** A stand-in for the files bucket: { "folder/uid": how many files }. */
+const fakeBucket = (files) => ({
+  getFiles: async ({ prefix }) => {
+    const folder = prefix.replace(/\/$/, "")
+    return [Array.from({ length: files[folder] || 0 }, () => ({ delete: async () => { files[folder]--; if (!files[folder]) delete files[folder] } }))]
   },
-  clearFolder: async (prefix) => { const n = files[prefix] || 0; delete files[prefix]; return n },
-  countFiles: async (prefix) => files[prefix] || 0,
 })
+const store = (db, files = {}) => adminStore(db, fakeBucket(files))
 
 const deleting = { deletedStatus: true, deletedAt: start }
 const seed = () => ({
@@ -179,7 +186,7 @@ test("report-only mode reads and counts, and changes nothing", async () => {
   const db = fakeDb(seed())
   const before = JSON.stringify([...db.docs])
   const r = await removeRoles(reportOnly(store(db, { "universalProfiles/sme1": 3 })), "sme1", ["SME"], { now: day31 })
-  expect(r).toMatchObject({ records: 1, messages: 2, files: 3, wholeAccount: true })
+  expect(r).toMatchObject({ records: 1, messages: 2, files: 3, wholeAccount: true, problems: [] })
   expect(JSON.stringify([...db.docs])).toBe(before)
 })
 
@@ -215,7 +222,7 @@ describe("files and private records on day 30", () => {
   test("the last role: every file and private record of the member goes, and nobody else's", async () => {
     const { left, nested } = await run({ SME: goes, Advisor: goes }, ["SME", "Advisor"])
     expect(left).toEqual(["universalProfiles/documents/other"])
-    expect(nested).toEqual(["universalProfiles/other/private/registers"])
+    expect(nested).toEqual(["universalProfiles/other/private/registers", "users/a/pipelineRecords/p1"]) // the sales record stays, without the customer
   })
 
   test("SME/NGO goes and Advisor stays: the advisor's ID files and private records stay", async () => {
@@ -248,6 +255,162 @@ describe("files and private records on day 30", () => {
   })
 })
 
+describe("everything that isn't personal stays, without a name (product owner, 28 Dec 2026)", () => {
+  const goes = { deletedStatus: true, deletedAt: start }
+  const all = (roles = { SME: goes }) => ({
+    "users/a": { email: "owner@kopano.test", companyName: "Kopano Test Supplies", companyId: "c1", onboardedBy: "cmf1", roleArray: Object.keys(roles), roles, deletionPending: true, deletionRoles: ["SME"] },
+    "universalProfiles/a": { entityOverview: { registeredName: "Kopano Test Supplies (Pty) Ltd", tradingName: "Kopano Test Supplies", province: "Gauteng" }, contactDetails: { primaryContactName: "Naledi Example", email: "owner@kopano.test", phone: "082 555 0101" }, keyClients: [{ companyName: "Example Mining" }] },
+    // Read by BIG Insights and My Portfolio
+    "bigEvaluations/a": { scores: { bigScore: 71 }, companyName: "Kopano Test Supplies" },
+    "cap-table/a": { investors: [{ name: "Thabo Example", amount: 1234567 }, { name: "Example Capital", amount: 50000 }] },
+    "loan-repayments/a": { status: "repaid", flags: ["Late payment", "call owner@kopano.test"], lender: "Example Bank" },
+    "fundingApplicationsV2/f1": { userId: "a", amountRequested: 1234567, purpose: "Naledi wants a truck", contactName: "Naledi Example", status: "Submitted" },
+    "aiSecondaryMatches/f1": { reasons: "Kopano fits" },
+    // Not read by them yet
+    "financialData/a_pnlManual_2025": { revenue: 1234567 }, "financialData/ab_pnlManual_2025": { revenue: 1 }, "peopleData/a_workforceRegister": { headcount: 14, rows: [{ name: "Staff Example", active: true, hours: 40, manager: "Naledi" }] },
+    "financialData/a_dividends/dividendHistory/h1": { amount: 1 }, "milestones/m1": { userId: "a", title: "Ask Naledi Example", status: "in_progress", dueDate: "2026-11-01", taxPin: "ABC123" }, "milestones/m2": { userId: "b", title: "x" },
+    "mos/a/actions/x1": { title: "Call Staff Example", priority: "high", cost: 1234 }, "digitalTwinTenants/a": { name: "x" }, "digitalTwinTenants/a/shifts/s1": { people: ["Staff Example"], hours: 8, downtimeReason: "mechanical", reason: "Staff Example was ill" }, "payments/p1": { userId: "a", customerName: "Kopano Test Supplies", amount: 199 }, "digitalTwinTenants/b/shifts/s1": { people: ["y"] },
+    // Shared with others
+    "investorApplications/d1": { smeId: "a", funderId: "inv1", smeName: "Kopano Test Supplies", funderName: "Example Capital", amount: 900000, notes: "Met Naledi Example of KOPANO TEST SUPPLIES, 082 555 0101", history: [{ text: "Sent to owner@kopano.test" }] },
+    "smeCalendarEvents/e1": { smeId: "a", funderId: "inv1", title: "Intro call with Kopano Test Supplies", date: "2026-10-01" }, "smeCalendarEvents/e2": { smeId: "a", createdBy: "a", title: "Board pack" },
+    "shared_nda/n1": { smeId: "a", catalystId: "k", smeName: "Kopano Test Supplies" },
+    "companies/c1": { name: "Kopano Test Supplies", createdBy: "a", industry: "Mining", members: [{ userId: "a", email: "owner@kopano.test" }, { userId: "b", email: "team@kopano.test" }] },
+    "invitations/i1": { companyId: "c1", email: "new@example.test" }, "invitations/i2": { companyId: "c2", email: "other@example.test" },
+  })
+  const run = async (seedDocs, files = {}) => {
+    const db = fakeDb(seedDocs)
+    const report = await removeRoles(store(db, files), "a", ["SME"], { now: day31 })
+    expect(report.problems).toEqual([])
+    return db.docs
+  }
+
+  test("what BIG Insights and My Portfolio read stays, without names", async () => {
+    const d = await run(all())
+    expect(d.get("bigEvaluations/a").scores.bigScore).toBe(71)
+    expect(d.get("cap-table/a").investors).toEqual([{ amount: 1000000, name: "Shareholder" }, { amount: 50000, name: "Shareholder" }])
+    expect(d.get("loan-repayments/a")).toMatchObject({ status: "repaid", flags: ["Late payment"] })
+    expect(d.get("fundingApplicationsV2/f1")).toMatchObject({ userId: "a", amountRequested: 1000000, status: "Submitted", anonymised: true })
+    expect(d.get("universalProfiles/a").entityOverview.province).toBe("Gauteng")
+  })
+
+  test("what they don't read yet stays too, without anything personal; nobody else's records change", async () => {
+    const before = all(); const d = await run(all())
+    expect(d.get("financialData/a_pnlManual_2025")).toMatchObject({ revenue: 1000000, anonymised: true })
+    expect(d.get("financialData/a_dividends/dividendHistory/h1")).toMatchObject({ amount: 1, anonymised: true })
+    expect(d.get("peopleData/a_workforceRegister")).toMatchObject({ headcount: 15, rows: [{ active: true, hours: 40 }] })
+    expect(d.get("milestones/m1")).toEqual({ userId: "a", status: "in_progress", dueDate: "2026-11-01", anonymised: true, anonymisedAt: expect.any(String) })
+    expect(d.get("mos/a/actions/x1")).toEqual({ priority: "high", cost: 1234, anonymised: true, anonymisedAt: expect.any(String) })
+    expect(d.get("digitalTwinTenants/a/shifts/s1")).toEqual({ hours: 8, downtimeReason: "mechanical", anonymised: true, anonymisedAt: expect.any(String) })
+    for (const same of ["financialData/ab_pnlManual_2025", "milestones/m2", "digitalTwinTenants/b/shifts/s1", "invitations/i2"]) expect(d.get(same)).toEqual(before[same])
+    expect(d.has("invitations/i1")).toBe(false)
+  })
+
+  test("payment records stay exactly as they were", async () => {
+    expect((await run(all())).get("payments/p1")).toEqual({ userId: "a", customerName: "Kopano Test Supplies", amount: 199 })
+  })
+
+  test("other members keep their records, without this member's name, email or phone; their own names stay", async () => {
+    const d = await run(all())
+    expect(d.get("investorApplications/d1")).toMatchObject({ amount: 900000, funderName: "Example Capital", smeName: "Former member", notes: "Met Former member of Former member, removed", history: [{ text: "Sent to removed" }] })
+    expect(d.get("smeCalendarEvents/e1")).toMatchObject({ date: "2026-10-01", title: "Intro call with Former member" })
+    expect(d.get("companies/c1")).toMatchObject({ name: "Former member", members: [{ userId: "b", email: "team@kopano.test" }] })
+  })
+
+  test("contracts another member holds stay as they are", async () => {
+    const files = { "support_termsheets/a": 1, "termsheets/a": 1, "cmfOnboardedFiles/cmf1/cohorts/business/a": 2 }
+    const d = await run(all(), files)
+    expect(d.get("shared_nda/n1").smeName).toBe("Kopano Test Supplies")
+    expect(Object.keys(files).sort()).toEqual(["support_termsheets/a", "termsheets/a"]) // what the CMF uploaded is gone
+  })
+
+  test("nothing else names the member", async () => {
+    const d = await run(all())
+    d.delete("shared_nda/n1"); d.delete("companies/c1"); d.delete("payments/p1")
+    expect(JSON.stringify([...d])).not.toMatch(/Kopano|Naledi|Thabo|Staff Example|owner@|082 555/i)
+  })
+
+  test("when the funder goes, the SME/NGO's name stays in the deal the funder opened", async () => {
+    const db = fakeDb({
+      "users/a": { companyName: "Example Capital", roleArray: ["Investor"], roles: { Investor: goes }, deletionRoles: ["Investor"], deletionPending: true },
+      "investorApplications/d1": { smeId: "s", funderId: "a", createdBy: "a", smeName: "Kopano Test Supplies", funderName: "Example Capital" },
+    })
+    await removeRoles(store(db), "a", ["Investor"], { now: day31 })
+    expect(db.docs.get("investorApplications/d1")).toMatchObject({ smeName: "Kopano Test Supplies", funderName: "Former member" })
+  })
+
+  test("a CMF's profile is saved under its own id, and is cleared too", async () => {
+    const db = fakeDb({ "users/a": { roleArray: ["CMF"], roles: { CMF: goes }, deletionRoles: ["CMF"], deletionPending: true }, "cmfProfiles/a_cmf": { entityOverview: { registeredName: "Kopano" } } })
+    await removeRoles(store(db), "a", ["CMF"], { now: day31 })
+    expect(db.docs.get("cmfProfiles/a_cmf")).toMatchObject({ anonymised: true, entityOverview: { registeredName: "Former member" } })
+  })
+
+  test("a failure in other members' records stops before the profile, so the name can still be found next time", async () => {
+    const db = fakeDb(all()); const s = store(db)
+    const first = await removeRoles({ ...s, update: async () => { throw new Error("offline") } }, "a", ["SME"], { now: day31 })
+    expect(first.finished).toBe(false)
+    expect(db.docs.get("universalProfiles/a").entityOverview.tradingName).toBe("Kopano Test Supplies")
+    expect((await removeRoles(s, "a", ["SME"], { now: day31 })).finished).toBe(true)
+    expect(db.docs.get("investorApplications/d1").notes).not.toMatch(/Kopano/i)
+  })
+})
+
+describe("Remove personal data, pressed by a BIG admin", () => {
+  const signIns = () => ({ deleted: [], deleteUser: async function (uid) { this.deleted.push(uid) } })
+  test("removes what is due, and the sign-in with the last role", async () => {
+    const db = fakeDb(seed()); const auth = signIns()
+    const r = await removeNow(db, { auth, bucket: fakeBucket({}), uid: "sme1", now: day31 })
+    expect(r).toMatchObject({ finished: true, roles: ["SME"], signInRemoved: true })
+    expect(auth.deleted).toEqual(["sme1"])
+  })
+  test("does nothing before day 30, for an unknown account, or for one that isn't being deleted", async () => {
+    const db = fakeDb(seed()); const auth = signIns(); const before = JSON.stringify([...db.docs])
+    expect(await removeNow(db, { auth, bucket: fakeBucket({}), uid: "sme1", now: start + 29 * DAY })).toBeNull()
+    expect(await removeNow(db, { auth, bucket: fakeBucket({}), uid: "nobody", now: day31 })).toBeNull()
+    expect(await removeNow(db, { auth, bucket: fakeBucket({}), uid: "admin1", now: day31 })).toBeNull()
+    expect(JSON.stringify([...db.docs])).toBe(before)
+    expect(auth.deleted).toEqual([])
+  })
+})
+
+describe("the trial on a made-up member", () => {
+  const trial = require("../../../backend/deletion/trial")
+  const parts = () => {
+    const files = new Set(); const people = new Set()
+    const file = (p) => ({ save: async () => files.add(p), exists: async () => [files.has(p)], delete: async () => { files.delete(p) } })
+    return {
+      db: fakeDb({ "users/real": { roleArray: ["SME"] }, "universalProfiles/real": { x: 1 } }), files,
+      bucket: { file, getFiles: async ({ prefix }) => [[...files].filter((f) => f.startsWith(prefix)).map(file)] },
+      auth: {
+        createUser: async ({ uid }) => { people.add(uid) }, deleteUser: async (uid) => { people.delete(uid) },
+        getUser: async (uid) => { if (!people.has(uid)) throw Object.assign(new Error("no"), { code: "auth/user-not-found" }) },
+      },
+    }
+  }
+  test("made, removed, every check passes, then cleared without a trace", async () => {
+    const p = parts(); const before = JSON.stringify([...p.db.docs])
+    const { uid } = await trial.start(p, "boss")
+    expect((await trial.list(p))[0]).toEqual({ uid, removed: false, rows: [] })
+    const r = await removeNow(p.db, { auth: p.auth, bucket: p.bucket, uid })
+    expect(r).toMatchObject({ finished: true, problems: [], signInRemoved: true })
+    const [result] = await trial.list(p)
+    expect(result.rows.filter((x) => !x.ok)).toEqual([])
+    expect(result.rows.length).toBe(19)
+    await trial.clear(p, uid)
+    expect(JSON.stringify([...p.db.docs])).toBe(before)
+    expect(p.files.size).toBe(0)
+  })
+  test("the checks do fail when something personal is left", async () => {
+    const p = parts(); const { uid } = await trial.start(p, "boss")
+    await removeNow(p.db, { auth: p.auth, bucket: p.bucket, uid })
+    p.db.docs.set(`mos/${uid}/actions/a1`, { note: "Sipho Trial" })
+    expect((await trial.check(p, uid)).rows.filter((x) => !x.ok)).toEqual([{ what: "Growth Suite action", state: "kept", left: ["Sipho Trial"], ok: false }])
+  })
+  test("it never touches an account that isn't a trial", async () => {
+    await expect(trial.clear(parts(), "real")).rejects.toThrow("isn't a trial")
+    await expect(trial.check(parts(), "real")).rejects.toThrow("isn't a trial")
+  })
+})
+
 describe("the daily run", () => {
   const bucket = { getFiles: async () => [[]] }
   const auth = () => ({ deleted: [], deleteUser: async function (uid) { this.deleted.push(uid) } })
@@ -265,6 +428,15 @@ describe("the daily run", () => {
     // The next night sends nothing new.
     const again = await runDeletions(db, { auth: a, live: false, now: day31 + DAY })
     expect(again.messages).toBe(0)
+  })
+
+  test("live: a sign-in that couldn't be deleted is tried again the next night", async () => {
+    const db = fakeDb(seed()); const a = auth(); const works = a.deleteUser
+    a.deleteUser = async () => { throw new Error("down") }
+    expect((await runDeletions(db, { auth: a, bucket, live: true, now: day31 })).signInRemoved).toBe(0)
+    a.deleteUser = works
+    expect((await runDeletions(db, { auth: a, bucket, live: true, now: day31 + DAY })).signInRemoved).toBe(1)
+    expect(a.deleted).toEqual(["sme1"])
   })
 
   test("live: a failed step doesn't delete the sign-in or count as removed", async () => {

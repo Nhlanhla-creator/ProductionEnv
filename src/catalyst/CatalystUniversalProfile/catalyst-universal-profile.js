@@ -24,6 +24,35 @@ import { announceKinds } from "../useCatalystKinds"
 /** Each person's local copy is kept under their own id, so a shared computer never shows one catalyst another's profile. */
 const localKey = (name, uid) => (uid ? `${name}:${uid}` : name)
 
+/**
+ * A new catalyst profile: every field empty (28 Dec 2026). #235 removed the made-up organisation that new
+ * profiles used to start with but never added this, so My Profile was blank for every catalyst until it was fixed.
+ */
+export const blankProfile = () => ({
+  objectives: { catalystActivities: [], platformObjectives: [] },
+  entityOverview: {
+    organisationType: "", organisationalArrangement: "", parentOrganisation: "", parentOrganisationNotListed: "",
+    unitOrDepartmentName: "", registeredName: "", tradingName: "", legalEntityType: "", legalEntityTypeOther: "",
+    countryOfRegistration: "South Africa", registrationIdentifierType: "", registrationNumber: "", yearEstablished: "",
+    briefDescription: "", industrySector: "", companySize: "", website: "", logo: null, catalystActivities: [],
+    referralSource: "", referralSourceOther: "", memberOfAssociation: "", industryAssociations: [],
+    industryAssociationsOther: "", associationInclusions: {}, sponsorType: "", sponsorName: "", sponsorViewPermission: "",
+  },
+  contactDetails: {
+    businessEmail: "", usePrimaryEmail: false, businessTelCountryCode: "+27", businessTel: "", locationSource: "",
+    country: "South Africa", province: "", city: "", physicalAddress: "", postalAddressChoice: "", postalAddress: "",
+    primaryTitle: "", primaryName: "", primarySurname: "", primaryPosition: "", primaryResponsibilities: [],
+    primaryMobileCountryCode: "+27", primaryMobile: "", primaryEmail: "", preferredContactMethod: "",
+    additionalContacts: [], linkedInPage: "", publicEnquiryContact: "", publicLocationVisibility: "",
+  },
+  programmeSetup: { programmes: [] },
+  documentUpload: { accreditations: [], supplementaryDocs: [] },
+  declarationConsent: {
+    accuracy: false, authority: false, platformTerms: false, dataProcessing: false,
+    listingVisibility: "", promotionalOptIn: false, shareCapabilityWithSponsors: false,
+  },
+})
+
 const sections = [
   { id: "objectives", label: "Objectives" },
   { id: "instructions", label: "Instructions" },

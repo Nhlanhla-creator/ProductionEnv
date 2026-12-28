@@ -1,7 +1,6 @@
 /**
- * The day-30 removal steps (ADM-11), written once and used in two places (B33, 27 Dec 2026):
- * - the browser, when a BIG admin presses "Remove personal data" (accountDeletion.js passes the website's database);
- * - the server's daily run, /api/deletion/daily (backend/deletion/, packed by scripts/build-deletion-steps.cjs).
+ * The day-30 removal steps (ADM-11). BIG's server runs them (backend/deletion/, packed by scripts/build-deletion-steps.cjs):
+ * every night, and when a BIG admin presses "Remove personal data". What happens to each kind of record is in memberRecords.js.
  *
  * Nothing here talks to Firebase directly. Every read and write goes through a small `store`:
  *   get(path)                 -> { exists, data }         path is a list, e.g. ["users", uid]
@@ -9,11 +8,24 @@
  *   update(path, changes)     changes may use dotted keys
  *   remove(path)
  *   find(path, filters)       -> [{ id, path, data }]     filters: [[field, value], ...], all "=="
+ *   startingWith(name, text)  -> the records in a collection whose id starts with the text
+ *   clearBelow(path)          deletes everything saved below a record -> how many went
+ *   rewriteBelow(path, fn)    replaces everything saved below a record with fn(data) -> how many changed
  *   clearFolder(prefix)       -> how many files went
  * After changing this file, run:  node scripts/build-deletion-steps.cjs   (a test fails if it was forgotten)
  */
 import { normaliseRoles } from "./roleRoutes"
-import { anonymousProfile, anonymousTender, bidFromFormerSupplier, bidToFormerCorporate, scrubLinkedRecord, LINK_FIELDS, FORMER_MEMBER } from "./anonymise"
+import {
+  anonymousProfile, anonymousTender, anonymousRecord, anonymousCapTable, anonymousLoans, anonymousUniversityLink, bidFromFormerSupplier, bidToFormerCorporate,
+  identityOf, identityRemover, scrubLinkedRecord, withoutPersonal, LINK_FIELDS, FORMER_MEMBER,
+} from "./anonymise"
+import {
+  ROLE_RECORDS, KEPT_WITH, ANONYMISED_WITH, DELETED_WITH, COMPANY_BELOW_USER, ANONYMISED_WITH_ACCOUNT, ANONYMISED_BY_FIELD,
+  DELETED_WITH_ACCOUNT, DELETED_BY_FIELD, OWN_REQUESTS,
+  BY_REQUEST, SHARED_RECORDS, CALENDARS, ROLE_FOLDERS, ACCOUNT_FOLDERS, profileIds,
+} from "./memberRecords"
+
+export { ROLE_RECORDS, profileIds }
 
 export const SIGN_IN_DAYS = 7
 export const REMOVE_DAYS = 30
@@ -27,63 +39,7 @@ const ROLE_LABELS = {
 }
 export const roleLabel = (role) => ROLE_LABELS[normaliseRoles([role])[0]] || String(role)
 
-/** Each role's own records, saved under the member's id. */
-export const ROLE_RECORDS = {
-  sme: ["universalProfiles"],
-  procurement: ["universalProfiles"],
-  investor: ["MyuniversalProfiles"],
-  cmf: ["cmfProfiles", "MyuniversalProfiles"],
-  catalyst: ["catalystProfiles"],
-  programsponsor: ["programSponsorProfiles"],
-  advisor: ["advisorProfiles"],
-  intern: ["internProfiles"],
-  associator: ["universalProfiles"], // the same record as SME/NGO and Corporate
-}
-/** Records under the member's id that belong to the whole account, removed with the last role. */
-const ACCOUNT_RECORDS = [
-  "bigEvaluations", "aiEvaluations", "aiProfileEvaluations", "aiFundabilityEvaluations", "aiFinancialEvaluations", "aiGovernanceEvaluation",
-  "aiLeadershipEvaluation", "aiLegitimacyEvaluation", "aiPitchEvaluations", "combinedEvaluations", "fundabilityEvaluations", "profileEvaluations",
-  "leadershipEvaluations", "financialData", "turnoverData", "employeeComposition", "governance", "riskData", "milestones", "smes",
-  "billingProfiles", "subscriptions", "userPreferences", "boardDirectors", "policies", "policyProcedures", "recoveryAreas",
-]
-/** Other members' records that point at this member (applications, deals, sessions). */
-const LINKED_RECORDS = [
-  "investorApplications", "smeApplications", "catalystApplications", "smeCatalystApplications", "supplierApplications",
-  "advisoryApplications", "SmeAdvisorApplications", "AdvisorApplications", "AdvisoryMatches", "internshipApplications",
-  "internApplications", "internshipRequest", "productApplications", "supplierReviews", "internshipRatings", "internReviews",
-]
-/**
- * Records saved below a member's record. Clearing the record above doesn't clear these, so they are deleted by name.
- * A new one must be added here, or it stays behind after day 30.
- */
-const PRIVATE_BELOW = {
-  // ID numbers and home addresses of directors and shareholders; what was read from the directors' CVs.
-  universalProfiles: [["universalProfiles", "private"], ["userCVData", "cvs"]],
-  // Contact details, verification and client notes.
-  advisorProfiles: [["advisorProfiles", "private"]],
-}
-/** Working records under users/{uid}, removed with the last role. */
-const ACCOUNT_BELOW = [
-  "aiAnalyses", "aiInsights", "appState", "cachedAnalyses", "companyHealth", "companyHealthAnalyses", "companyState", "costAgilityAnalyses",
-  "esgAnalyses", "financialData", "liquidityAnalyses", "marketStructureAnalyses", "metricAnalyses", "peopleAnalyses", "performanceAnalyses",
-  "pipelineDeals", "pipelineRecords", "riskAnalyses", "savedAnalyses", "savedCompanyHealthAnalyses", "savedESGAnalyses", "savedPeopleAnalyses",
-  "savedRiskAnalyses", "solvencyScores", "summary", "userCompanies",
-]
-/** File folders. "name" means name/{uid}; a folder that several roles share is written out with {uid} in it. */
-const ROLE_FOLDERS = {
-  sme: ["universalProfile", "universalProfiles", "universalProfiles/documents", "company_logos", "logos", "company_letterhead", "org_structure", "cv_documents", "privateDocuments/{uid}/trusteeIds", "fundingApplications", "productApplications", "specifications"],
-  procurement: ["universalProfile", "universalProfiles", "universalProfiles/documents", "specifications"],
-  investor: ["MyuniversalProfile", "MyuniversalProfiles/documents", "termsheets", "termSheets"],
-  cmf: ["cmfProfiles", "cmfDraftFiles", "MyuniversalProfile", "MyuniversalProfiles/documents"],
-  catalyst: ["catalystProfiles", "support_termsheets"],
-  programsponsor: ["programSponsorDocuments", "internship_termsheets"],
-  advisor: ["advisorProfile", "advisorProfiles", "advisorDocs", "privateDocuments/{uid}/advisorDocs"],
-  intern: ["internProfiles"],
-  associator: ["associatorProfiles"],
-}
-const ACCOUNT_FOLDERS = ["privateDocuments", "cv_documents", "profile_images", "pictures", "signed_documents", "ndas", "messages", "documents", "users", "templates", "deliverables"]
-
-/** BIG Prism working records, bigPrism/{uid}/{kind}/{id}, deleted with the corporate role. */
+/** BIG Prism working records, bigPrism/{uid}/{kind}/{id}, made anonymous with the corporate role. */
 const PRISM_KINDS = ["tenders", "programmes", "requests", "decisions", "handoffs", "shortlist"]
 
 const canon = (r) => normaliseRoles([r])[0] || String(r || "").trim().toLowerCase()
@@ -236,7 +192,7 @@ async function removeTenderData(store, uid, { corporate, supplier, at }, report)
     await eachDoc(store, ["tenderInvites"], [["issuerId", uid]], async (d) => { await store.remove(d.path); report.tenders++ }, report, "tenderInvites")
     await eachDoc(store, ["tenderBids"], [["issuerId", uid]], async (d) => { await store.update(d.path, bidToFormerCorporate()); report.linked++ }, report, "tenderBids")
     for (const kind of PRISM_KINDS) {
-      await eachDoc(store, ["bigPrism", uid, kind], [], async (d) => { await store.remove(d.path); report.records++ }, report, `bigPrism/${kind}`)
+      await eachDoc(store, ["bigPrism", uid, kind], [], (d) => cleanRecord(store, d.path, d.data, at, report), report, `bigPrism/${kind}`)
     }
   }
   if (supplier) {
@@ -244,6 +200,16 @@ async function removeTenderData(store, uid, { corporate, supplier, at }, report)
     await eachDoc(store, ["tenderInvites"], [["supplierId", uid]], async (d) => { await store.remove(d.path); report.tenders++ }, report, "tenderInvites")
   }
 }
+
+/** Adds after the wait. `report.files += await ...` would read the old count first, and steps that run side by side would lose each other's. */
+const add = (report, what, count) => { report[what] += count }
+
+/** Runs `fn` for every item, twenty at a time, so an account with many kinds of record finishes within one request. */
+async function each(items, fn) {
+  const queue = [...items]
+  await Promise.all(Array.from({ length: Math.min(20, queue.length) }, async () => { while (queue.length) await fn(queue.shift()) }))
+}
+const PROFILE_COPY = { "cap-table": anonymousCapTable, "loan-repayments": anonymousLoans, universityLinks: anonymousUniversityLink }
 
 /**
  * Day 30: remove personal information for the given roles and keep the anonymous record.
@@ -265,109 +231,91 @@ export async function removeRoles(store, uid, roles, { now = Date.now(), force =
   const keepsAdmin = hasAdminRole(data)
   const wholeAccount = remaining.length === 0 && !keepsAdmin
   const report = { records: 0, linked: 0, messages: 0, files: 0, tenders: 0, problems: [] }
+  const attempt = async (label, fn) => { try { await fn() } catch (error) { report.problems.push(`${label}: ${error?.message || error}`) } }
 
-  // 1. The member's own records: replaced by the anonymous copy, unless a remaining role still uses them.
+  // Which of the member's own profiles go. A profile that a remaining role uses stays, except its association part (see above).
   const keep = new Set(sameRecords(remaining))
   const shared = new Set(sameRecords(remaining.filter((r) => !isAssociation(r))))
-  const own = sameRecords(roles).filter((c) => !shared.has(c)).concat(wholeAccount ? ACCOUNT_RECORDS : [])
-  for (const name of own) {
-    try {
-      const s = await store.get([name, uid])
-      if (!s.exists) continue
-      await store.set([name, uid], { ...anonymousProfile(s.data, { roles, at }), ...(keep.has(name) ? associationPart(s.data) : {}) })
+  const own = sameRecords(roles).filter((c) => !shared.has(c))
+
+  // 1. Other members' records first: the member's name is still needed to find it in them.
+  if (wholeAccount) {
+    const profiles = []
+    const paths = [...new Set(Object.values(ROLE_RECORDS).flat())].flatMap((name) => profileIds(name, uid).map((id) => [name, id]))
+    await each(paths, (path) => attempt(path[0], async () => { const p = await store.get(path); if (p.exists) profiles.push(p.data) }))
+    const withoutName = identityRemover(identityOf([data, ...profiles]))
+    await cleanShared(store, uid, withoutName, report, attempt)
+    await cleanMessages(store, uid, withoutName, report, attempt)
+    if (report.problems.length) return { ...report, wholeAccount, finished: false }
+  }
+
+  // 2. The member's own profiles: replaced by the anonymous copy.
+  await each(own.flatMap((name) => profileIds(name, uid).map((id) => [name, id])), ([name, id]) => attempt(name, async () => {
+    const s = await store.get([name, id])
+    if (s.exists) {
+      await store.set([name, id], { ...anonymousProfile(s.data, { roles, at }), ...(keep.has(name) ? associationPart(s.data) : {}) })
       report.records++
-    } catch (error) { report.problems.push(`${name}: ${error?.message || error}`) }
-  }
-
-  // 1a. The private records below them, and everything below users/{uid} when the whole account goes.
-  const below = own.flatMap((name) => (PRIVATE_BELOW[name] || []).map(([top, kind]) => [top, uid, kind]))
-    .concat(wholeAccount ? ACCOUNT_BELOW.map((kind) => ["users", uid, kind]) : [])
-  for (const path of below) {
-    await eachDoc(store, path, [], async (d) => { await store.remove(d.path); report.records++ }, report, `${path[0]}/${path[2]}`)
-  }
-
-  // 1b. The association goes but SME/NGO or Corporate stays: take the association mark off, or the record is never listed as a supplier.
+    }
+    add(report, "records", await store.clearBelow([name, id]))
+  }))
+  // The association goes but SME/NGO or Corporate stays: take the association mark off, or the record is never listed as a supplier.
   if (roles.some(isAssociation) && shared.has("universalProfiles")) {
-    try {
+    await attempt("universalProfiles", async () => {
       const s = await store.get(["universalProfiles", uid])
       if (s.exists && s.data.isAssociation === true) { await store.update(["universalProfiles", uid], { isAssociation: false, userType: "" }); report.records++ }
-    } catch (error) { report.problems.push(`universalProfiles: ${error?.message || error}`) }
+    })
   }
 
-  // 1c. The intern's summary card, which companies read. It holds only personal details, so it goes altogether.
-  if (roles.some((r) => canon(r) === "intern")) {
-    try {
-      if ((await store.get(["internSummaries", uid])).exists) { await store.remove(["internSummaries", uid]); report.records++ }
-    } catch (error) { report.problems.push(`internSummaries: ${error?.message || error}`) }
-  }
+  // 3. Records with a shape BIG Insights or My Portfolio counts on: kept in that shape, anonymous.
+  await each(own.flatMap((name) => KEPT_WITH[name] || []), (name) => attempt(name, async () => {
+    const copy = PROFILE_COPY[name] || ((d) => anonymousProfile(d, { roles, at }))
+    const found = new Map()
+    const s = await store.get([name, uid])
+    if (s.exists) found.set(uid, { path: [name, uid], data: s.data })
+    for (const field of ["smeId", "userId"]) (await store.find([name], [[field, uid]])).forEach((d) => found.set(d.id, d))
+    for (const d of found.values()) { await store.set(d.path, copy(d.data, at)); report.records++ }
+  }))
 
-  // 1d. The intern's university choice (catalyst round step 3). Sharing stops and nothing personal stays:
-  // only which university it was is kept, anonymously, for BIG Insights and portfolio figures.
-  if (roles.some((r) => canon(r) === "intern")) {
-    try {
-      const link = await store.get(["universityLinks", uid])
-      if (link.exists) {
-        const d = link.data || {}
-        await store.set(["universityLinks", uid], {
-          universityId: d.universityId || null, universityName: d.universityName || null, otherName: d.otherName || null,
-          share: false, anonymised: true, anonymisedAt: new Date(now).toISOString(),
-        })
-        report.records++
-      }
-    } catch (error) { report.problems.push(`universityLinks: ${error?.message || error}`) }
-  }
-
-  // 2. Other members' records: their deal stays, the member's name becomes "Former member".
+  // 3b. Every other record about the member: kept without anything personal. The few that are only personal details: deleted.
+  const list = (table, account) => own.flatMap((name) => table[name] || []).concat(wholeAccount ? account : [])
+  await each(list(ANONYMISED_WITH, ANONYMISED_WITH_ACCOUNT), (name) => attempt(name, () => forAllOf(store, name, uid, (path, data) => cleanRecord(store, path, data, at, report))))
+  await each(list(DELETED_WITH, DELETED_WITH_ACCOUNT), (name) => attempt(name, () => forAllOf(store, name, uid, (path, data) => deleteRecord(store, path, data, report))))
+  if (own.includes("universalProfiles")) await each(COMPANY_BELOW_USER, (kind) => attempt(`users/${kind}`, () => cleanFound(store, [["users", uid, kind], []], at, report)))
   if (wholeAccount) {
-    for (const name of LINKED_RECORDS) {
-      for (const [field, side] of Object.entries(LINK_FIELDS)) {
-        try {
-          for (const d of await store.find([name], [[field, uid]])) {
-            const changes = scrubLinkedRecord(d.data, side)
-            if (changes) { await store.update(d.path, changes); report.linked++ }
-          }
-        } catch (error) {
-          // Most collections don't have most link fields; only real failures are reported.
-          if (!/index|not-found|NOT_FOUND/i.test(String(error?.message))) report.problems.push(`${name}.${field}: ${error?.message || error}`)
-        }
-      }
-    }
-
-    // 3. Messages: their own inbox goes; their messages in other inboxes keep the date and lose name and text.
-    try {
-      for (const d of await store.find(["messages"], [["to", uid]])) {
-        if (d.data.type === "sent") await store.update(d.path, { fromName: FORMER_MEMBER, sender: FORMER_MEMBER, fromEmail: null, content: "Removed when this account was deleted." })
-        else await store.remove(d.path)
-        report.messages++
-      }
-      for (const d of await store.find(["messages"], [["from", uid]])) {
-        if (d.data.type === "sent") await store.remove(d.path)
-        else await store.update(d.path, { fromName: FORMER_MEMBER, sender: FORMER_MEMBER, fromEmail: null, content: "Removed when the sender's account was deleted.", attachments: [], attachmentNames: [] })
-        report.messages++
-      }
-    } catch (error) { report.problems.push(`messages: ${error?.message || error}`) }
+    const byField = (table) => Object.entries(table).flatMap(([name, fields]) => fields.map((f) => [name, f]))
+    await each(byField(DELETED_BY_FIELD), ([name, field]) => attempt(name, () => deleteFound(store, [[name], [[field, uid]]], report)))
+    await each(byField(ANONYMISED_BY_FIELD), ([name, field]) => attempt(name, async () => {
+      const ids = await cleanFound(store, [[name], [[field, uid]]], at, report)
+      // A funder's published opportunities are listed separately, by firm. They stop being on offer.
+      if (name === "investorFirms") for (const id of ids) await cleanFound(store, [["fundingOpportunityIndex"], [["firmId", id]]], at, report, { status: "removed" })
+    }))
+    await each(OWN_REQUESTS, (name) => attempt(name, () => cleanRequests(store, name, uid, at, report)))
+    await attempt("companies", () => leaveCompany(store, uid, data, at, report))
+    await attempt("users", async () => { add(report, "records", await store.rewriteBelow(userPath, (d) => anonymousRecord(d, at))) })
   }
 
-  // 3b. Tenders and BIG Prism records.
+  // 4. Tenders and BIG Prism records.
   if (corporateIn(roles) || supplierIn(roles)) await removeTenderData(store, uid, { corporate: corporateIn(roles), supplier: supplierIn(roles), at }, report)
 
-  // 4. Files, except folders that a remaining role still uses.
+  // 5. Files, except folders that a remaining role still uses.
   const inUse = new Set(foldersOf(remaining, uid))
   const folders = foldersOf(roles, uid).concat(wholeAccount ? ACCOUNT_FOLDERS.map((f) => folderPath(f, uid)) : [])
+  // What a CMF uploaded while onboarding this member.
+  if (wholeAccount && data.onboardedBy) folders.push(...["business", "funder", "catalyst", "cmf"].map((kind) => `cmfOnboardedFiles/${data.onboardedBy}/cohorts/${kind}/${uid}`))
   const refused = []
   let why = ""
-  for (const path of new Set(folders.filter((f) => !inUse.has(f)))) {
-    try { report.files += await store.clearFolder(path) } catch (error) { refused.push(path.split("/")[0]); why = error?.message || String(error) }
-  }
+  await each(new Set(folders.filter((f) => !inUse.has(f))), async (path) => {
+    try { add(report, "files", await store.clearFolder(path)) } catch (error) { refused.push(path.split("/")[0]); why = error?.message || String(error) }
+  })
   if (refused.length) report.problems.push(`files in ${[...new Set(refused)].join(", ")}: ${why}`)
 
   // Something is left: keep the role due, so it is tried again and nobody is told it is done.
   if (report.problems.length) return { ...report, wholeAccount, finished: false }
 
-  // 5. The user record.
+  // 6. The user record.
   if (wholeAccount) {
     await store.set(userPath, {
-      anonymised: true, anonymisedAt: at, displayName: FORMER_MEMBER, deletionPending: false, deletionRoles: [],
+      ...withoutPersonal(data), anonymised: true, anonymisedAt: at, displayName: FORMER_MEMBER, deletionPending: false, deletionRoles: [],
       formerRoles: listRoles(data), roles: { ...Object.fromEntries(listRoles(data).map((r) => [r, { removedAt: now, deletedStatus: true }])) },
       roleArray: [], role: "", createdAt: data.createdAt || null,
       // The server's daily run deletes the sign-in account, which still holds the email, and sets this to true.
@@ -385,9 +333,121 @@ export async function removeRoles(store, uid, roles, { now = Date.now(), force =
   return { ...report, wholeAccount, finished: true }
 }
 
+/** One record and everything below it, without anything personal. Below first: a record that is marked anonymous is finished. */
+async function cleanRecord(store, path, data, at, report, extra = {}) {
+  if (data?.anonymised === true) return
+  add(report, "records", await store.rewriteBelow(path, (d) => anonymousRecord(d, at)))
+  if (data) { await store.set(path, { ...anonymousRecord(data, at), ...extra }); report.records++ }
+}
+async function cleanFound(store, [path, filters], at, report, extra) {
+  const found = await store.find(path, filters)
+  for (const d of found) await cleanRecord(store, d.path, d.data, at, report, extra)
+  return found.map((d) => d.id)
+}
+async function deleteRecord(store, path, data, report) {
+  add(report, "records", await store.clearBelow(path))
+  if (data) { await store.remove(path); report.records++ }
+}
+
+async function deleteFound(store, [path, filters], report) {
+  const found = await store.find(path, filters)
+  for (const d of found) { add(report, "records", 1 + await store.clearBelow(d.path)); await store.remove(d.path) }
+  return found.map((d) => d.id)
+}
+
+/** Runs `fn` on `{name}/{uid}` (also when only something below it was saved), `{name}/{uid}_...` and every record whose userId is the member. */
+async function forAllOf(store, name, uid, fn) {
+  const found = new Map([[uid, { path: [name, uid], data: (await store.get([name, uid])).data }]])
+  // Dividend history sits below a record that is never saved itself, so a search can't find it.
+  if (name === "financialData") found.set(`${uid}_dividends`, { path: [name, `${uid}_dividends`], data: null })
+  for (const d of await store.startingWith(name, `${uid}_`)) found.set(d.id, d)
+  for (const d of await store.find([name], [["userId", uid]])) found.set(d.id, d)
+  for (const d of found.values()) await fn(d.path, d.data)
+}
+
+/** The member's own requests, and the AI match lists made for them. */
+async function cleanRequests(store, name, uid, at, report) {
+  const found = new Map((await store.find([name], [["userId", uid]])).map((d) => [d.id, d]))
+  const s = await store.get([name, uid])
+  if (s.exists) found.set(uid, { id: uid, path: [name, uid], data: s.data })
+  for (const d of found.values()) {
+    for (const lists of BY_REQUEST) { const m = await store.get([lists, d.id]); if (m.exists) await cleanRecord(store, [lists, d.id], m.data, at, report) }
+    await cleanRecord(store, d.path, d.data, at, report)
+  }
+}
+
+/** The company team record: an owner's becomes anonymous and its invitations go; a team member is taken off it. */
+async function leaveCompany(store, uid, data, at, report) {
+  const email = String(data.email || "").trim()
+  if (email) await deleteFound(store, [["invitations"], [["email", email]]], report)
+  const id = data.companyId
+  if (!id || typeof id !== "string") return
+  const s = await store.get(["companies", id])
+  if (!s.exists) return
+  const others = (Array.isArray(s.data.members) ? s.data.members : []).filter((m) => (m?.userId || m) !== uid)
+  if (s.data.createdBy === uid || s.data.ownerId === uid) {
+    await store.set(["companies", id], { ...anonymousProfile(s.data, { at }), name: FORMER_MEMBER, createdBy: s.data.createdBy || uid, members: others })
+    await deleteFound(store, [["invitations"], [["companyId", id]]], report)
+  } else {
+    if (Array.isArray(s.data.members)) await store.update(["companies", id], { members: others })
+  }
+  if ((await store.get(["companies", id, "members", uid])).exists) await store.remove(["companies", id, "members", uid])
+  report.records++
+}
+
+/** Other members' records and calendars: theirs stay, without this member's name, email or phone. */
+async function cleanShared(store, uid, withoutName, report, attempt) {
+  const fields = [...Object.keys(LINK_FIELDS), "partnerId", "ownerId", "to", "from"]
+  // Whoever saved the record isn't always the applicant in it: a funder can open a deal with an SME/NGO.
+  const isSaver = (field) => ["userId", "submittedBy", "requesterId", "createdBy"].includes(field)
+  const sideOf = (field, d) => {
+    const applicants = [d.smeId, d.applicantId, d.internId].filter(Boolean)
+    return isSaver(field) && applicants.length && !applicants.includes(uid) ? null : LINK_FIELDS[field]
+  }
+  const jobs = [...SHARED_RECORDS, ...CALENDARS].flatMap((name) => fields.map((field) => [name, field]))
+  const seen = new Map() // one record can name the member in more than one field; its changes are put together before saving
+  await each(jobs, ([name, field]) => attempt(`${name}.${field}`, async () => {
+    for (const d of await store.find([name], [[field, uid]])) {
+      const key = d.path.join("/")
+      const before = seen.get(key) || { name, d, changes: withoutName(d.data) }
+      seen.set(key, { ...before, changes: { ...before.changes, ...(sideOf(field, d.data) ? scrubLinkedRecord(d.data, sideOf(field, d.data)) : null) } })
+    }
+  }))
+  await each(CALENDARS, (name) => attempt(name, async () => {
+    for (const d of await store.find([name], [["participants", uid, "array-contains"]])) {
+      const key = d.path.join("/")
+      if (!seen.has(key)) seen.set(key, { name, d, changes: withoutName(d.data) })
+    }
+  }))
+  await each(seen.values(), ({ name, d, changes }) => attempt(name, async () => {
+    const people = [...fields.map((f) => d.data[f]), d.data.counterpartId, d.data.recipientId, ...(Array.isArray(d.data.participants) ? d.data.participants : [])]
+    if (CALENDARS.includes(name) && !people.some((p) => typeof p === "string" && p && p !== uid)) {
+      await cleanRecord(store, d.path, d.data, new Date().toISOString(), report)
+    } else if (Object.keys(changes).length) { await store.update(d.path, changes); report.linked++ }
+  }))
+}
+
+/** Messages: their own inbox goes; their messages in other inboxes keep the date and lose the name and the text. */
+async function cleanMessages(store, uid, withoutName, report, attempt) {
+  const subject = (d) => { const { subject: s } = withoutName({ subject: d.data.subject }); return s === undefined ? {} : { subject: s } }
+  const former = { fromName: FORMER_MEMBER, sender: FORMER_MEMBER, fromEmail: null }
+  await attempt("messages", async () => {
+    for (const d of await store.find(["messages"], [["to", uid]])) {
+      if (d.data.type === "sent") await store.update(d.path, { ...former, ...subject(d), toName: FORMER_MEMBER, content: "Removed when this account was deleted." })
+      else await store.remove(d.path)
+      report.messages++
+    }
+    for (const d of await store.find(["messages"], [["from", uid]])) {
+      if (d.data.type === "sent") await store.remove(d.path)
+      else await store.update(d.path, { ...former, ...subject(d), content: "Removed when the sender's account was deleted.", attachments: [], attachmentNames: [] })
+      report.messages++
+    }
+  })
+}
+
 /**
  * A store that reads for real and only counts what it would change: report-only mode.
- * `countFiles(prefix)` comes from the real store.
+ * `countFiles(prefix)` and `countBelow(path)` come from the real store.
  */
 export function reportOnly(store) {
   const would = { writes: 0 }
@@ -395,6 +455,9 @@ export function reportOnly(store) {
     would,
     get: (path) => store.get(path),
     find: (path, filters) => store.find(path, filters),
+    startingWith: (name, text) => store.startingWith(name, text),
+    clearBelow: (path) => store.countBelow(path),
+    rewriteBelow: (path) => store.countBelow(path),
     set: async () => { would.writes++ },
     update: async () => { would.writes++ },
     remove: async () => { would.writes++ },
