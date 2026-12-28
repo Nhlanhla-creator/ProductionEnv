@@ -106,6 +106,49 @@ test("day 30 also removes an intern's summary card, which companies could read",
   expect(JSON.stringify([...db.docs.values()])).not.toMatch("Naledi")
 })
 
+describe("an association shares its record with SME/NGO and Corporate", () => {
+  const goes = { deletedStatus: true, deletedAt: start }
+  const record = () => ({
+    entityOverview: { registeredName: "Example Association" }, contactDetails: { email: "assoc@example.test" }, declarationConsent: { consent: true },
+    ownershipManagement: { directors: [{ name: "Thabo Example" }] }, financialOverview: { annualRevenue: 3456789 },
+    isAssociation: true, userType: "association",
+  })
+  const account = (roles) => ({
+    "users/a": { roleArray: Object.keys(roles), roles, deletionPending: true, deletionRoles: Object.keys(roles).filter((r) => roles[r].deletedStatus) },
+    "universalProfiles/a": record(),
+  })
+  const saved = async (roles, go) => {
+    const db = fakeDb(account(roles))
+    const report = await removeRoles(store(db), "a", go, { now: day31 })
+    expect(report.problems).toEqual([])
+    return db.docs.get("universalProfiles/a")
+  }
+
+  test("only the association: its profile loses its name and contact", async () => {
+    const d = await saved({ Associator: goes, Advisor: {} }, ["Associator"])
+    expect(d.anonymised).toBe(true)
+    expect(JSON.stringify(d)).not.toMatch(/Example|assoc@/)
+  })
+
+  test.each(["SME", "Corporate"])("the association goes and %s stays: the profile is untouched, without the association mark", async (kept) => {
+    expect(await saved({ Associator: goes, [kept]: {} }, ["Associator"])).toEqual({ ...record(), isAssociation: false, userType: "" })
+  })
+
+  test("SME/NGO goes and the association stays: only the association's own sections stay, still hidden from lists", async () => {
+    const d = await saved({ SME: goes, Associator: {} }, ["SME"])
+    expect(d).toMatchObject({ anonymised: true, isAssociation: true, entityOverview: { registeredName: "Example Association" }, contactDetails: { email: "assoc@example.test" } })
+    expect(JSON.stringify(d)).not.toMatch(/Thabo|3456789/)
+  })
+
+  test("SME/NGO goes, association and Corporate stay: nothing is removed from the profile", async () => {
+    expect(await saved({ SME: goes, Associator: {}, Corporate: {} }, ["SME"])).toEqual(record())
+  })
+
+  test("both go together: nothing personal is left", async () => {
+    expect(JSON.stringify(await saved({ SME: goes, Associator: goes }, ["SME", "Associator"]))).not.toMatch(/Example|assoc@|Thabo/)
+  })
+})
+
 test("it refuses a role that isn't due yet", async () => {
   const db = fakeDb(seed())
   await expect(removeRoles(store(db), "sme1", ["SME"], { now: start + 10 * DAY })).rejects.toThrow("isn't due")
