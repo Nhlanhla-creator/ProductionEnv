@@ -20,6 +20,7 @@ import styles from "./catalyst-universal-profile.module.css"
 import CatalystKindsPrompt, { loadKindsState } from "../CatalystKindsPrompt"
 import { activitiesForKinds, cleanKinds, goalsOf } from "../catalystKinds"
 import { announceKinds } from "../useCatalystKinds"
+import { withoutSamples } from "./profileCleanup"
 
 /** Each person's local copy is kept under their own id, so a shared computer never shows one catalyst another's profile. */
 const localKey = (name, uid) => (uid ? `${name}:${uid}` : name)
@@ -311,6 +312,12 @@ export default function CatalystUniversalProfile() {
     }
     loadProfileData()
   }, [])
+
+  // Old sample entries (made-up documents and contacts saved before #235) are dropped once the profile has
+  // loaded; the next save removes them from the record too (28 Dec 2026).
+  useEffect(() => {
+    if (!loading) setFormData((prev) => withoutSamples(prev))
+  }, [loading])
 
   // Persist to localStorage
   useEffect(() => {
