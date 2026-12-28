@@ -351,7 +351,6 @@ const AdvisorMessages = lazyPage(() => import("./advisors/AdvisorMessages/Messag
 const ProgramSponsorBillingHistory = lazyPage(() => import("./program_sponsor/BillingPayments/billing-history-program-sponsor"))
 const ProgramSponsorBillingInfo = lazyPage(() => import("./program_sponsor/BillingPayments/billing-info-program-sponsor"))
 const ProgramSponsorSubscription = lazyPage(() => import("./program_sponsor/BillingPayments/program-sponsor-subscription"))
-const BigInsights = lazyPage(() => import("./smses/BigInsights/BigInsights"))
 const AdvisorHome = lazyPage(() => import("./advisors/AdvisorHome/AdvisorHome"))
 const InternInsights = lazyPage(() => import("./Interns/InternInsights/MyInsights"))
 const MyCohorts = lazyPage(() => import("./Investor/MyCohorts/MyCohorts"))
@@ -1805,7 +1804,8 @@ function App() {
         <Route path="/intern-table-page" element={withProtection(InternTablePage, {}, renderSMERoute)} />
 
         {/* Insights Routes */}
-        <Route path="/insights" element={withProtection(BigInsights, {}, renderSMERoute)} />
+        {/* BIG Insights left the SME/NGO dashboard (product owner, 28 Dec 2026). Old links open Home. */}
+        <Route path="/insights" element={<Navigate to="/my-home" replace />} />
         <Route path="/investor-insights" element={withProtection(InvestorInsights, { isInvestorProfile: true }, renderInvestorRoute)} />
         {/* BIG Insights moved onto the advisor Home as real-number tiles (advisor round, 22 Dec 2026). */}
         <Route path="/advisor-insights" element={<Navigate to="/advisor-home" replace />} />
