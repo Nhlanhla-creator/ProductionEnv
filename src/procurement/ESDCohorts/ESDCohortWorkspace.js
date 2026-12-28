@@ -30,6 +30,7 @@ import {
 } from "lucide-react"
 import { NOT_PROVIDED, programmeScores, scoreText } from "../data/supplierFacts"
 import { day, say } from "../data/words"
+import { CARD_CSS } from "../data/cardCss"
 import { samplesAllowed } from "../../utils/siteMode"
 import { useESDCohorts } from "../hooks/useESDCohorts"
 import { useProcurementMatches } from "../hooks/useProcurementMatches"
@@ -229,6 +230,7 @@ export default function ESDCohortWorkspace() {
 
   return (
     <div style={{ minHeight: "100%", backgroundColor: "var(--wl-bg, #FAF7F2)" }}>
+      <style>{CARD_CSS}</style>
       {/* 4-Tab Catalyst Restructured Header */}
       <div style={{ background: "#FFFFFF", borderBottom: "1px solid var(--wl-border, #E8D5C4)", padding: "16px 36px 0 36px" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px", flexWrap: "wrap", gap: "12px" }}>
@@ -279,7 +281,7 @@ export default function ESDCohortWorkspace() {
         </div>
 
         {/* 4 Core Tabs Navigation */}
-        <div style={{ display: "flex", gap: "6px", overflowX: "auto" }}>
+        <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
           {ESD_TABS.map((tab) => {
             const isActive = activeTab === tab.id
             const Icon = tab.icon
@@ -316,7 +318,7 @@ export default function ESDCohortWorkspace() {
       {/* TAB 1: PROGRAM SETUP */}
       {/* ────────────────────────────────────────────────────────────────────────── */}
       {activeTab === "setup" && (
-        <div style={{ padding: "28px 36px", maxWidth: "1400px", margin: "0 auto" }}>
+        <div className="prism-page" style={{ padding: "28px 36px", maxWidth: "1400px", margin: "0 auto" }}>
           <div style={{ marginBottom: "20px" }}>
             <h3 style={{ margin: "0 0 4px 0", fontSize: "1.1rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
               Choose a type of programme
@@ -327,7 +329,7 @@ export default function ESDCohortWorkspace() {
           </div>
 
           {/* Quick Track Selection Cards */}
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "16px", marginBottom: "24px" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))", gap: "16px", marginBottom: "24px" }}>
             <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E6D7C3)", borderRadius: "10px", padding: "20px" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "8px" }}>
                 <span style={{ background: "#E8F5E9", color: "#2E7D32", padding: "2px 8px", borderRadius: "4px", fontSize: "0.7rem", fontWeight: 700 }}>
@@ -429,7 +431,7 @@ export default function ESDCohortWorkspace() {
           </div>
 
           {/* Configured Active Programs Overview Table */}
-          <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E6D7C3)", borderRadius: "10px", overflow: "hidden" }}>
+          <div className="prism-fit prism-fit-wide" style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E6D7C3)", borderRadius: "10px", overflow: "hidden" }}>
             <div style={{ padding: "16px 20px", borderBottom: "1px solid var(--wl-border, #E6D7C3)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <h4 style={{ margin: 0, fontSize: "0.95rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
                 Your programmes ({cohorts.length})
@@ -451,7 +453,7 @@ export default function ESDCohortWorkspace() {
               </button>
             </div>
 
-            <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: "0.825rem" }}>
+            <table className="prism-cards" style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: "0.825rem" }}>
               <thead>
                 <tr style={{ background: "var(--wl-bg, #F5EFEB)", borderBottom: "1px solid var(--wl-border, #E6D7C3)" }}>
                   <th style={{ padding: "12px 16px", color: "var(--wl-primary, #4A352F)" }}>Programme</th>
@@ -469,7 +471,7 @@ export default function ESDCohortWorkspace() {
                       {c.name}
                       <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)", fontWeight: 400 }}>{c.owner}</div>
                     </td>
-                    <td style={{ padding: "14px 16px" }}>
+                    <td data-label="Type" style={{ padding: "14px 16px" }}>
                       <span
                         style={{
                           display: "inline-block",
@@ -494,18 +496,18 @@ export default function ESDCohortWorkspace() {
                         {say(c.programType || "ESD")}
                       </span>
                     </td>
-                    <td style={{ padding: "14px 16px", color: "var(--wl-primary, #5D4037)" }}>
+                    <td data-label="Sponsor and budget" style={{ padding: "14px 16px", color: "var(--wl-primary, #5D4037)" }}>
                       <div>{c.sponsor}</div>
                       <div style={{ fontSize: "0.725rem", color: "#2E7D32", fontWeight: 600 }}>{c.budgetEnvelope}</div>
                     </td>
-                    <td style={{ padding: "14px 16px", color: "var(--wl-primary, #5D4037)" }}>
+                    <td data-label="Category and sites" style={{ padding: "14px 16px", color: "var(--wl-primary, #5D4037)" }}>
                       <div>{c.category}</div>
                       <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)" }}>{c.sites?.join(", ") || "National"}</div>
                     </td>
-                    <td style={{ padding: "14px 16px", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
+                    <td data-label="SMEs/NGOs supported" style={{ padding: "14px 16px", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
                       {c.members?.length || 0} SMEs/NGOs
                     </td>
-                    <td style={{ padding: "14px 16px", textAlign: "center" }}>
+                    <td data-label="Status" style={{ padding: "14px 16px", textAlign: "center" }}>
                       <span style={{ padding: "3px 8px", borderRadius: "10px", fontSize: "0.725rem", fontWeight: 600, background: "#E8F5E9", color: "#2E7D32" }}>
                         {c.status}
                       </span>
@@ -522,7 +524,7 @@ export default function ESDCohortWorkspace() {
       {/* TAB 2: MATCHING (AUTO-MATCHED + APPLIED CANDIDATES) */}
       {/* ────────────────────────────────────────────────────────────────────────── */}
       {activeTab === "matching" && (
-        <div style={{ padding: "28px 36px", maxWidth: "1400px", margin: "0 auto" }}>
+        <div className="prism-page" style={{ padding: "28px 36px", maxWidth: "1400px", margin: "0 auto" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px", flexWrap: "wrap", gap: "12px" }}>
             <div>
               <h3 style={{ margin: "0 0 4px 0", fontSize: "1.1rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
@@ -583,8 +585,8 @@ export default function ESDCohortWorkspace() {
           </div>
 
           {/* Unified Matching Candidates Table */}
-          <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E6D7C3)", borderRadius: "10px", overflow: "hidden" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: "0.825rem" }}>
+          <div className="prism-fit prism-fit-wide" style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E6D7C3)", borderRadius: "10px", overflow: "hidden" }}>
+            <table className="prism-cards" style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: "0.825rem" }}>
               <thead>
                 <tr style={{ background: "var(--wl-primary, #4A352F)", color: "var(--wl-bg, #FAF7F2)" }}>
                   <th style={{ padding: "12px 16px" }}>Business</th>
@@ -603,7 +605,7 @@ export default function ESDCohortWorkspace() {
                       {cand.companyName}
                       <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)", fontWeight: 400 }}>{cand.bbbeeLevel}</div>
                     </td>
-                    <td style={{ padding: "14px 16px" }}>
+                    <td data-label="How we found them" style={{ padding: "14px 16px" }}>
                       <span
                         style={{
                           padding: "3px 8px",
@@ -617,20 +619,20 @@ export default function ESDCohortWorkspace() {
                         {cand.source === "Auto-Matched" ? "Matched" : cand.source}
                       </span>
                     </td>
-                    <td style={{ padding: "14px 16px", color: "var(--wl-primary, #5D4037)" }}>
+                    <td data-label="Category and place" style={{ padding: "14px 16px", color: "var(--wl-primary, #5D4037)" }}>
                       <div>{cand.category}</div>
                       <div style={{ fontSize: "0.725rem", color: "var(--wl-text-muted, #8D6E63)" }}>{cand.location}</div>
                     </td>
-                    <td style={{ padding: "14px 16px", textAlign: "center", fontWeight: 800, color: "var(--wl-primary, #4A352F)" }}>
+                    <td data-label="BIG Score" style={{ padding: "14px 16px", textAlign: "center", fontWeight: 800, color: "var(--wl-primary, #4A352F)" }}>
                       {scoreText(cand.bigScore)}
                     </td>
-                    <td style={{ padding: "14px 16px", color: "#C62828", fontWeight: 500 }}>
+                    <td data-label="What to work on" style={{ padding: "14px 16px", color: "#C62828", fontWeight: 500 }}>
                       {cand.diagnosticGap}
                     </td>
-                    <td style={{ padding: "14px 16px", color: "var(--wl-primary, #5D4037)" }}>
+                    <td data-label="Suggested programme" style={{ padding: "14px 16px", color: "var(--wl-primary, #5D4037)" }}>
                       {cand.targetTrack}
                     </td>
-                    <td style={{ padding: "14px 16px", textAlign: "center" }}>
+                    <td data-label="Action" style={{ padding: "14px 16px", textAlign: "center" }}>
                       <button
                         type="button"
                         onClick={() => {
@@ -677,7 +679,7 @@ export default function ESDCohortWorkspace() {
               onSelectSupplier={handleOpenSupplier360}
             />
           ) : (
-            <div style={{ padding: "28px 36px", maxWidth: "1400px", margin: "0 auto", boxSizing: "border-box" }}>
+            <div className="prism-page" style={{ padding: "28px 36px", maxWidth: "1400px", margin: "0 auto", boxSizing: "border-box" }}>
               {/* Filter Bar */}
               <div
                 style={{
@@ -735,7 +737,7 @@ export default function ESDCohortWorkspace() {
               </div>
 
               {/* Cohorts Grid */}
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(380px, 1fr))", gap: "20px" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 380px), 1fr))", gap: "20px" }}>
                 {filteredCohorts.map((c) => {
                   const membersCount = c.members?.length || 0
                   const { baseline: cAvgBaseline, current: cAvgCurrent, change: delta } = programmeScores(c.members)
@@ -843,7 +845,7 @@ export default function ESDCohortWorkspace() {
       {/* TAB 4: PORTFOLIO (OVERVIEW OF ALL PROGRAMS) */}
       {/* ────────────────────────────────────────────────────────────────────────── */}
       {activeTab === "portfolio" && (
-        <div style={{ padding: "28px 36px", maxWidth: "1400px", margin: "0 auto" }}>
+        <div className="prism-page" style={{ padding: "28px 36px", maxWidth: "1400px", margin: "0 auto" }}>
           <div style={{ marginBottom: "20px" }}>
             <h3 style={{ margin: "0 0 4px 0", fontSize: "1.1rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
               All programmes together
@@ -877,7 +879,7 @@ export default function ESDCohortWorkspace() {
             </div>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px" }}>
+          <div className="prism-form-row" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px" }}>
             <div style={{ background: "#FFFFFF", border: "1px solid var(--wl-border, #E6D7C3)", borderRadius: "10px", padding: "20px" }}>
               <h4 style={{ margin: "0 0 12px 0", fontSize: "0.95rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
                 What a good programme does

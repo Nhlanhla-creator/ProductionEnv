@@ -24,21 +24,8 @@ import { day, dayAndTime } from "../data/words"
 import { RESPONSE_CHOICES, showRand, tenderCloses } from "../../opportunities/corporateTenders"
 import TenderForm, { mainButton, plainButton } from "./TenderForm"
 import BidDetail from "./BidDetail"
-
-// On a phone each row becomes a card: its heading first, then every value with its label
-const PHONE_CSS = `
-@media (max-width: 640px) {
-  .prism-tenders { padding: 16px 12px !important; }
-  .prism-cards, .prism-cards tbody { display: block; }
-  .prism-cards thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .prism-cards tr { display: block; margin: 12px; padding: 14px; border: 1px solid var(--wl-border, #E6D7C3); border-radius: 10px; background: var(--wl-surface, #FFFFFF); }
-  .prism-cards td { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 36px; padding: 4px 0 !important; text-align: right !important; white-space: normal !important; }
-  .prism-cards td[data-label]::before { content: attr(data-label); text-align: left; font-weight: 400; color: var(--wl-text-muted, #6D4C41); }
-  .prism-cards td:not([data-label]) { display: block; text-align: left !important; padding-bottom: 8px !important; }
-  .prism-cards button { min-height: 44px; }
-  .prism-form-row { grid-template-columns: minmax(0, 1fr) !important; }
-}
-`
+import { CARD_CSS } from "../data/cardCss"
+import { STATUS } from "../../design/kit"
 
 const sealedText = { margin: 0, padding: "18px 0", fontSize: "0.95rem", lineHeight: 1.55, color: "var(--wl-text, #4A352F)" }
 
@@ -111,7 +98,7 @@ function PassportBadge({ supplier, onClick }) {
 }
 
 export default function ProcurementRequestsPage() {
-  const { tenders, addTender, updateTender, openTenderBids, shared, hasName, preferredCount } = useProcurementTenders()
+  const { tenders, addTender, updateTender, openTenderBids, shared, hasName, preferredCount, askedDocuments } = useProcurementTenders()
 
   const [searchQuery, setSearchQuery] = useState("")
   const [statusFilter, setStatusFilter] = useState("all") // "all" | "Open" | "Closed"
@@ -122,6 +109,8 @@ export default function ProcurementRequestsPage() {
   const [modalMode, setModalMode] = useState(null) // null | "overview" | "edit" | "create"
   const [openBid, setOpenBid] = useState(null)
   const [opening, setOpening] = useState(null) // null | "ask" | "busy"
+
+  const [said, setSaid] = useState("") // what just happened, until it is closed or another tender is opened
 
   // Bids / Respondents Modal state
   const [bidsTenderId, setBidsTenderId] = useState(null)
@@ -164,6 +153,7 @@ export default function ProcurementRequestsPage() {
   }, [tenders, searchQuery, statusFilter, departmentFilter])
 
   const openCreateModal = () => {
+    setSaid("")
     setSelectedTenderId(null)
     setModalMode("create")
   }
@@ -174,6 +164,7 @@ export default function ProcurementRequestsPage() {
   }
 
   const switchToEditMode = (tender) => {
+    setSaid("")
     setSelectedTenderId(tender.id)
     setModalMode("edit")
   }
@@ -190,7 +181,14 @@ export default function ProcurementRequestsPage() {
 
   const handleSaveForm = (publish) => async (form) => {
     const saved = modalMode === "create" ? await addTender(form, { publish }) : await updateTender(selectedTenderId, form, { publish })
-    if (saved) modalMode === "create" ? closeTenderModal() : setModalMode("overview")
+    if (saved) {
+      modalMode === "create" ? closeTenderModal() : setModalMode("overview")
+      if (shared) {
+        setSaid(publish
+          ? form.audience === "preferred_suppliers" ? `Published. ${preferredCount} preferred ${preferredCount === 1 ? "supplier" : "suppliers"} can see it now.` : "Published. Suppliers can see it now."
+          : activeTender?.publishedAt ? "Saved. Suppliers see the change now." : "Saved as a draft. Only you can see it.")
+      }
+    }
     return saved
   }
 
@@ -206,7 +204,7 @@ export default function ProcurementRequestsPage() {
 
   return (
     <div
-      className="prism-tenders"
+      className="prism-page"
       style={{
         padding: "24px 32px",
         minHeight: "100vh",
@@ -214,7 +212,15 @@ export default function ProcurementRequestsPage() {
         color: "var(--wl-text, #4A352F)",
       }}
     >
-      <style>{PHONE_CSS}</style>
+      <style>{CARD_CSS}</style>
+      <div role="status" style={{ position: "fixed", top: 16, left: 16, right: 16, margin: "0 auto", maxWidth: 560, zIndex: 2000, pointerEvents: "none" }}>
+        {said && (
+          <div style={{ pointerEvents: "auto", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, padding: "10px 16px", borderRadius: 8, background: "var(--wl-surface, #FFFFFF)", color: "var(--wl-text, #4A352F)", border: "1px solid var(--wl-border, #E4E4E4)", borderLeft: `4px solid ${STATUS.good}`, boxShadow: "0 6px 20px rgba(28, 28, 28, 0.16)", fontSize: 14 }}>
+            <span>{said}</span>
+            <button type="button" onClick={() => setSaid("")} style={plainButton}>Close</button>
+          </div>
+        )}
+      </div>
       {/* Page Header */}
       <div
         style={{
@@ -330,7 +336,7 @@ export default function ProcurementRequestsPage() {
         </div>
 
         {/* Tenders Table */}
-        <div style={{ overflowX: "auto" }}>
+        <div className="prism-fit" style={{ overflowX: "auto" }}>
           <table className="prism-cards" style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: "0.85rem" }}>
             <thead>
               <tr
@@ -721,6 +727,7 @@ export default function ProcurementRequestsPage() {
                 tender={modalMode === "edit" ? activeTender : null}
                 shared={shared}
                 hasName={hasName}
+                askedDocuments={askedDocuments}
                 preferredCount={preferredCount}
                 onSave={handleSaveForm(false)}
                 onPublish={handleSaveForm(true)}
@@ -780,7 +787,7 @@ export default function ProcurementRequestsPage() {
               </button>
             </div>
 
-            <div style={{ padding: "18px 24px", overflowX: "auto" }}>
+            <div className="prism-fit" style={{ padding: "18px 24px", overflowX: "auto" }}>
               {activeBidsTender.outside ? (
                 <p style={sealedText}>Suppliers respond outside BIG for this tender, so their bids aren't listed here.</p>
               ) : activeBidsTender.sealed ? (

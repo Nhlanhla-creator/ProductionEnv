@@ -6,6 +6,7 @@ import { auth } from "../../firebaseConfig"
 import { openBids, publicId, publicTender, savePublished, tenderCloses, useBidsReceived, useMyPublished } from "../../opportunities/corporateTenders"
 import { tenderMatch } from "../../opportunities/tenderMatch"
 import { isPreferred } from "../data/supplierFacts"
+import { documentsAsked } from "../data/profileSteps"
 import { ourName } from "./useOurName"
 import { useBuyerProfile } from "./useBuyerProfile"
 import { useProcurementMatches } from "./useProcurementMatches"
@@ -215,6 +216,7 @@ export function useProcurementTenders() {
   const { profile } = useBuyerProfile()
   const issuerName = ourName(profile, null)
   const hasName = !!issuerName
+  const askedDocuments = useMemo(() => documentsAsked(profile), [profile])
   const preferredIds = useMemo(() => {
     const samples = new Set(SAMPLE_SUPPLIERS.map((s) => s.id))
     return (suppliers || []).filter((s) => isPreferred(s) && !samples.has(s.id)).map((s) => s.id)
@@ -401,6 +403,7 @@ export function useProcurementTenders() {
     addTender,
     updateTender,
     openTenderBids,
+    askedDocuments,
     shared: !isWL,
     hasName,
     preferredCount: suppliersLoading ? null : preferredIds.length,

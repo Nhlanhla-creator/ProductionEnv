@@ -154,7 +154,7 @@ export default function RFIDialogModal({
 
         {/* Form Body */}
         <form onSubmit={handleSubmit} style={{ padding: "20px 24px" }}>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px", marginBottom: "14px" }}>
+          <div className="prism-form-row" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "14px", marginBottom: "14px" }}>
             <div>
               <label style={labelStyle}>What it's about *</label>
               <select

@@ -139,7 +139,7 @@ export default function CreateCohortModal({ isOpen, onClose, onCreateCohort }) {
           {/* Program Type Selection */}
           <div style={{ marginBottom: "16px" }}>
             <label style={labelStyle}>Type of programme *</label>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "10px" }}>
+            <div className="prism-form-row" style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "10px" }}>
               {[
                 { id: "ED", label: "Enterprise development", desc: "Small businesses new to you" },
                 { id: "SD", label: "Supplier development", desc: "Your current suppliers" },
@@ -181,7 +181,7 @@ export default function CreateCohortModal({ isOpen, onClose, onCreateCohort }) {
           </div>
 
           {/* Sponsor & Category */}
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", marginBottom: "14px" }}>
+          <div className="prism-form-row" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", marginBottom: "14px" }}>
             <div>
               <label style={labelStyle}>Who pays for it *</label>
               <input
@@ -219,7 +219,7 @@ export default function CreateCohortModal({ isOpen, onClose, onCreateCohort }) {
           </div>
 
           {/* Budget & Lead Owner */}
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", marginBottom: "14px" }}>
+          <div className="prism-form-row" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", marginBottom: "14px" }}>
             <div>
               <label style={labelStyle}>Budget</label>
               <input
@@ -254,7 +254,7 @@ export default function CreateCohortModal({ isOpen, onClose, onCreateCohort }) {
             />
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", marginBottom: "20px" }}>
+          <div className="prism-form-row" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", marginBottom: "20px" }}>
             <div>
               <label style={labelStyle}>Start date</label>
               <input
