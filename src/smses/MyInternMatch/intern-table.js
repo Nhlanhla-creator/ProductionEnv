@@ -366,10 +366,10 @@ const NextStageIndicator = ({ currentStage }) => {
 
 const INTERN_ROW_ACTIONS = {
   Matched: { primary: { label: "Shortlist", kind: "shortlist" } },
-  Shortlisted: { primary: { label: "Contact/Interview", kind: "stage" } },
+  Shortlisted: { primary: { label: "Contact/Interview", kind: "stage", opens: "Contacted/Interview" } },
   Requested: { primary: { label: "View Status", kind: "stage" } },
   Applied: { primary: { label: "View Application", kind: "stage" } },
-  "Contacted/Interview": { primary: { label: "Schedule Interview", kind: "stage" } },
+  "Contacted/Interview": { primary: { label: "Schedule Interview", kind: "stage", opens: "Contacted/Interview" } },
   Confirmed: { primary: { label: "View Status", kind: "stage" } },
   "Confirmed/Term Sheet Sign": { primary: { label: "View Status", kind: "stage" } },
   Accepted: { primary: { label: "View Next Steps", kind: "stage" } },
@@ -443,8 +443,6 @@ export function InternTablePage({ filters, stageFilter, applicationFilter, profi
   const [activePopup, setActivePopup] = useState(null)
   const [selectedInternForPopup, setSelectedInternForPopup] = useState(null)
 
-  const [interviewDate, setInterviewDate] = useState("")
-  const [interviewTime, setInterviewTime] = useState("")
   const [formErrors, setFormErrors] = useState({})
 
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -452,7 +450,6 @@ export function InternTablePage({ filters, stageFilter, applicationFilter, profi
   const [loading, setLoading] = useState(true)
   const [selectedInternForStage, setSelectedInternForStage] = useState(null)
   const [updatedStages, setUpdatedStages] = useState({})
-  const [meetingTime, setMeetingTime] = useState("")
   const [place, setPlace] = useState(() => readPlace("")) // online or in person, with its link or address
   const [meetingPurpose, setMeetingPurpose] = useState("")
   const [termSheetFile, setTermSheetFile] = useState(null)
@@ -460,7 +457,7 @@ export function InternTablePage({ filters, stageFilter, applicationFilter, profi
   const [showCalendarPopup, setShowCalendarPopup] = useState(false)
   const [tempDates, setTempDates] = useState([])
   const [timeSlot, setTimeSlot] = useState({ start: "09:00", end: "17:00" })
-  const [timeZone, setTimeZone] = useState(Intl.DateTimeFormat().resolvedOptions().timeZone)
+  const [timeZone] = useState(Intl.DateTimeFormat().resolvedOptions().timeZone)
   const [selectedStage, setSelectedStage] = useState("")
   const [stageNotes, setStageNotes] = useState("")
 
@@ -538,8 +535,10 @@ export function InternTablePage({ filters, stageFilter, applicationFilter, profi
   }
 
   const toast = useCallback((type, message, ms = 3000) => {
-    setNotification({ type, message })
-    setTimeout(() => setNotification(null), ms)
+    const next = { type, message }
+    setNotification(next)
+    // Only clears itself: an earlier notice's timer must not remove a later one.
+    setTimeout(() => setNotification((now) => (now === next ? null : now)), ms)
   }, [])
 
   const toggleSaved = useCallback(
@@ -1113,11 +1112,9 @@ const sendMessageToIntern = useCallback(
 
     if (type === "stage") {
       setSelectedInternForStage(intern)
-      setSelectedStage("")
+      // The button already says which stage, so it is chosen. It can still be changed.
+      setSelectedStage(getRowActions(statusOf(intern)).primary.opens || "")
       setStageNotes("")
-      setInterviewDate("")
-      setInterviewTime("")
-      setMeetingTime("")
       setPlace(readPlace(""))
       setMeetingPurpose("")
       setTermSheetFile(null)
@@ -1152,14 +1149,11 @@ const sendMessageToIntern = useCallback(
 
   const resetStageForm = () => {
     setSelectedInternForStage(null)
-    setInterviewDate("")
-    setInterviewTime("")
     setTermSheetFile(null)
     setFormErrors({})
     setAvailabilities([])
     setSelectedStage("")
     setStageNotes("")
-    setMeetingTime("")
     setPlace(readPlace(""))
     setMeetingPurpose("")
   }
@@ -1184,6 +1178,7 @@ const saveSelectedDates = () => {
     })
   }
   setAvailabilities((prev) => dedupeAvailabilities([...prev, ...additions]))
+  setFormErrors((prev) => ({ ...prev, availabilities: "" }))
   setShowCalendarPopup(false)
   setTempDates([])
 }
@@ -1237,9 +1232,9 @@ const loadApplicationAvailability = (intern) => {
         break
     }
 
-    if (stage === "Contacted/Interview" || stage === "Interviewed" || stage === "Confirmed") {
-      fields.showAvailability = true
-    }
+    // One place for dates: every stage with a meeting offers times. With a term sheet they are optional.
+    fields.showAvailability = fields.showMeeting
+    fields.needsAvailability = fields.showMeeting && !fields.showTermSheet
 
     return fields
   }
@@ -1316,8 +1311,8 @@ const loadApplicationAvailability = (intern) => {
       }
     }
 
-    if (stageFields.showAvailability && availabilities.length === 0) {
-      errors.availabilities = "Please select at least one availability slot"
+    if (stageFields.needsAvailability && availabilities.length === 0) {
+      errors.availabilities = "Add at least one date and time"
     }
 
     if (stageFields.showMeeting) {
@@ -1355,7 +1350,8 @@ const loadApplicationAvailability = (intern) => {
         userId: user.uid,
         userRole,
         note: stageNotes,
-        interview: stageFields.showInterview ? { date: interviewDate, time: interviewTime, location: where } : null,
+        // The date and time are added when the intern accepts one of the times offered.
+        interview: stageFields.showInterview ? { location: where } : null,
         availabilities: stageFields.showAvailability ? availabilities : [],
       })
 
@@ -1375,7 +1371,7 @@ const loadApplicationAvailability = (intern) => {
       // ─────────────────────────────────────────────
       const proposedMeetingSlots = buildMeetingAvailableDates(
         updateData.availableDates || [],
-        meetingTime,
+        null,
         timeZone,
       )
 
@@ -1383,8 +1379,7 @@ const loadApplicationAvailability = (intern) => {
         stageFields.showMeeting || stageFields.showAvailability
 
       const meetingRequested =
-        meetingFeatureEnabled &&
-        (proposedMeetingSlots.length > 0 || (interviewDate && interviewTime))
+        meetingFeatureEnabled && proposedMeetingSlots.length > 0
 
       let meetingEventId = null
 
@@ -1461,6 +1456,7 @@ Open My Messages on BIG to accept one of the proposed times or decline.`
       // EMAIL NOTIFICATION (kept — intern table already uses emailjs)
       // ─────────────────────────────────────────────
       let internEmail = null
+      let emailed = false
       try {
         const internProfileSnap = await getDoc(doc(db, "internProfiles", internUid))
         if (internProfileSnap.exists()) {
@@ -1546,10 +1542,13 @@ Open My Messages on BIG to accept one of the proposed times or decline.`
             templateParams,
             emailjsConfig.publicKey,
           )
+          emailed = true
         } catch (emailError) {
           console.error("Email to intern failed:", emailError)
         }
       }
+      // Interns' email addresses are private, so usually no email goes out until BIG's server sends it. Say so.
+      if (!emailed) toast("warning", `Moved to ${selectedStage}. Your message is in the intern's Messages on BIG, but no email was sent.`, 8000)
     } catch (error) {
       console.error("Detailed error:", { message: error.message, code: error.code, stack: error.stack })
       toast("error", `Failed to update status: ${error.message}`, 5000)
@@ -2639,15 +2638,6 @@ Best regards,\n${sponsorName}\nInternship Program Team\nBIG Marketplace Africa`
                         <Video size={14} /> Schedule Meeting
                       </h4>
                       <div>
-                        <label className="block text-xs text-[#372C27] mb-1">Meeting Time</label>
-                        <input
-                          type="datetime-local"
-                          value={meetingTime}
-                          onChange={(e) => setMeetingTime(e.target.value)}
-                          className="w-full px-3 py-2 border border-[#BCAE9C] rounded-lg text-xs"
-                        />
-                      </div>
-                      <div>
                         <PlaceField
                           place={place}
                           onChange={(next) => { setPlace(next); setFormErrors((prev) => ({ ...prev, meetingLocation: "" })) }}
@@ -2678,39 +2668,11 @@ Best regards,\n${sponsorName}\nInternship Program Team\nBIG Marketplace Africa`
                     </div>
                   )}
 
-                  {currentStageFields.showInterview && (
-                    <div className="bg-[#F6F5F2] rounded-xl p-4 space-y-3">
-                      <h4 className="text-xs font-semibold text-[#372C27] flex items-center gap-2">
-                        <Calendar size={14} /> Interview Details
-                      </h4>
-                      <div className="grid grid-cols-2 gap-2">
-                        <div>
-                          <label className="block text-xs text-[#372C27] mb-1">Date</label>
-                          <input
-                            type="date"
-                            value={interviewDate}
-                            onChange={(e) => setInterviewDate(e.target.value)}
-                            className="w-full px-3 py-2 border border-[#BCAE9C] rounded-lg text-xs"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-xs text-[#372C27] mb-1">Time</label>
-                          <input
-                            type="time"
-                            value={interviewTime}
-                            onChange={(e) => setInterviewTime(e.target.value)}
-                            className="w-full px-3 py-2 border border-[#BCAE9C] rounded-lg text-xs"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
                   {currentStageFields.showAvailability && (
                     <div className="bg-[#F6F5F2] rounded-xl p-4">
                       <div className="flex items-center justify-between mb-3">
                         <h4 className="text-xs font-semibold text-[#372C27] flex items-center gap-2">
-                          <Calendar size={14} /> Your Availability
+                          <Calendar size={14} /> Your Availability{currentStageFields.needsAvailability ? " *" : " (optional)"}
                         </h4>
                         <button
                           onClick={() => setShowCalendarPopup(true)}
@@ -2741,7 +2703,7 @@ Best regards,\n${sponsorName}\nInternship Program Team\nBIG Marketplace Africa`
                           ))}
                         </div>
                       ) : (
-                        <p className="text-xs text-[#754A2D] italic">No availability added yet</p>
+                        <p className="text-xs text-[#754A2D] italic">Add the dates and times you can offer. The intern chooses one.</p>
                       )}
                       {formErrors.availabilities && (
                         <p className="text-red-500 text-xs mt-2">{formErrors.availabilities}</p>
@@ -2864,15 +2826,7 @@ Best regards,\n${sponsorName}\nInternship Program Team\nBIG Marketplace Africa`
                   </div>
                 </div>
 
-                <div className="mb-4">
-                  <label className="block text-xs font-semibold text-[#372C27] mb-2">Timezone</label>
-                  <input
-                    type="text"
-                    value={timeZone}
-                    onChange={(e) => setTimeZone(e.target.value)}
-                    className="w-full px-2.5 py-1.5 border border-[#BCAE9C] rounded-lg text-xs"
-                  />
-                </div>
+                <p className="mb-4 text-xs text-[#6B6B6B]">Times follow this computer's clock ({timeZone.replace(/_/g, " ")}).</p>
 
                 <div className="flex justify-end gap-2">
                   <button
