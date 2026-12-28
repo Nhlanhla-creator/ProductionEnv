@@ -1,6 +1,6 @@
 /** On the intern's own profile: whether companies can find them, and what the summary shows. */
 import React, { useEffect, useState } from "react"
-import { doc, getDoc, setDoc } from "firebase/firestore"
+import { doc, getDoc, setDoc, updateDoc } from "firebase/firestore"
 import { auth, db } from "../../firebaseConfig"
 import { FONT, INK, TYPE, ui } from "../../design/kit"
 import { DEFAULT_PREFS, buildSummary } from "./sharing"
@@ -13,7 +13,23 @@ export async function saveSummary(profile, prefs) {
     const s = await getDoc(doc(db, "internSummaries", uid)).catch(() => null)
     current = s?.exists() ? { listed: s.data().listed, showFullName: s.data().showFullName } : DEFAULT_PREFS
   }
-  await setDoc(doc(db, "internSummaries", uid), buildSummary(uid, profile, current))
+  // The form has no score in it, so it is read from the intern's own record; otherwise every save set it back to 0.
+  const bigInternScore = Number(profile?.bigInternScore) || (await ownScore(uid))
+  await setDoc(doc(db, "internSummaries", uid), buildSummary(uid, { ...profile, bigInternScore }, current))
+}
+
+async function ownScore(uid) {
+  const e = await getDoc(doc(db, "internEvaluations", uid)).catch(() => null)
+  return Number(e?.exists() && e.data()?.scores?.bigInternScore) || 0
+}
+
+/** Puts a new score on the intern's card, which is what companies read. Does nothing if there is no card yet. */
+export async function saveCardScore(uid, score) {
+  const ref = doc(db, "internSummaries", uid)
+  const card = await getDoc(ref).catch(() => null)
+  const next = Math.round(Number(score)) || 0
+  if (!card?.exists() || !next || card.data().bigInternScore === next) return
+  await updateDoc(ref, { bigInternScore: next, updatedAt: new Date().toISOString() }).catch(() => {})
 }
 
 export default function VisibilityPanel({ formData }) {

@@ -4,6 +4,7 @@ import { useState, useEffect } from "react"
 import { ChevronDown, CheckCircle, TrendingUp, AlertCircle, GraduationCap } from "lucide-react"
 import { doc, updateDoc, setDoc, serverTimestamp } from "firebase/firestore"
 import { db } from "../../firebaseConfig"
+import { saveCardScore } from "../sharing/VisibilityPanel"
 
 export function BigInternScore({
   profileData,
@@ -73,6 +74,7 @@ export function BigInternScore({
               bigInternScore: result.totalScore,
               bigInternScoreUpdatedAt: new Date().toISOString(),
             })
+            await saveCardScore(profileData.id, result.totalScore)
           } catch (error) {
             console.error("Failed to update intern score in Firestore:", error)
           }

@@ -14,6 +14,7 @@ import { applicationStatus, availableFrom, greeting, hostName, institutionName, 
 import { useInternCalendar } from "../internCalendar"
 import { callLink } from "../../shared/calendar/meetingPlace"
 import { JoinCall } from "../../shared/calendar/VideoCall"
+import { saveCardScore } from "../sharing/VisibilityPanel"
 import { trackLabel } from "../UniversalProfileIntern/PlacementPreferences"
 
 const STAGE_COLOURS = [ACCENTS.slate, ACCENTS.petrol, ACCENTS.violet, ACCENTS.copper, ACCENTS.teal, STATUS.good, ACCENTS.olive]
@@ -119,7 +120,10 @@ export default function InternHome() {
       const data = p?.exists() ? { id: p.id, ...p.data() } : null
       setProfile(data)
       setSummary(s?.exists() ? s.data() : null)
-      setScore(Number(e?.exists() && e.data()?.scores?.bigInternScore) || Number(data?.bigInternScore) || 0)
+      const own = Number(e?.exists() && e.data()?.scores?.bigInternScore) || Number(data?.bigInternScore) || 0
+      setScore(own)
+      // Cards saved before 28 Dec 2026 lost their score; this puts it back, so companies see the same score.
+      saveCardScore(uid, own)
       setApps(a ? a.docs.map((d) => ({ id: d.id, ...d.data() })) : [])
     })
     return () => { live = false }
