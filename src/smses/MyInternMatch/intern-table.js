@@ -1355,7 +1355,7 @@ const loadApplicationAvailability = (intern) => {
 
       let attachmentUrl = null
       if (termSheetFile) {
-        const storageRef = ref(storage, `internship_termsheets/${internId}/${termSheetFile.name}`)
+        const storageRef = ref(storage, `internship_termsheets/${user.uid}/${internId}/${Date.now()}_${termSheetFile.name}`)
         const snapshot = await uploadBytes(storageRef, termSheetFile)
         attachmentUrl = await getDownloadURL(snapshot.ref)
       }
