@@ -102,7 +102,7 @@ export function BidsSent({ sent, known, onOpen }) {
       {[...sent].sort((a, b) => String(b.sentAt).localeCompare(String(a.sentAt))).map((b) => (
         <div key={b.id} style={{ display: "flex", flexWrap: "wrap", gap: "6px 16px", alignItems: "center", justifyContent: "space-between", padding: "10px 0", borderTop: `1px solid ${INK.line}` }}>
           <span style={{ display: "grid", gap: 2, minWidth: 0 }}><strong style={{ fontWeight: 600, color: INK.ink }}>{b.tenderTitle}</strong><span style={small}>{b.issuerName}, sent {fmtDate(b.sentAt, false)}</span></span>
-          <span style={{ display: "flex", gap: 12, alignItems: "center" }}><strong style={{ fontWeight: 600 }}>{showRand(b.price)}</strong>{known(b.tenderId) ? <button type="button" onClick={() => onOpen(b.tenderId)} style={ui.button}>Open</button> : <span style={small}>{asked[b.tenderId]?.bids_opened_at ? "Bids opened" : "Closed"}</span>}</span>
+          <span style={{ display: "flex", gap: 12, alignItems: "center" }}><strong style={{ fontWeight: 600 }}>{showRand(b.price)}</strong>{asked[b.tenderId]?.bids_opened_at ? <span style={small}>Bids opened</span> : !known(b.tenderId) && <span style={small}>Closed</span>}{known(b.tenderId) && <button type="button" onClick={() => onOpen(b.tenderId)} aria-label={`See the tender: ${b.tenderTitle}`} style={ui.button}>See the tender</button>}</span>
         </div>
       ))}
     </section>

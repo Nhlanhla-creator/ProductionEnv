@@ -74,13 +74,15 @@ export const bbbeeNumber = (value) => {
 }
 
 const nameOf = (c) => (typeof c === "string" ? c : c?.name || c?.category || "")
+/** A group's name, or, where it was saved without one, the products or services inside it (as in supplier matches, SME-34). */
+const namesIn = (group) => (blank(nameOf(group)) ? [...list(group?.products), ...list(group?.services)].map(nameOf) : [nameOf(group)])
 const offerings = (ps = {}) => list(ps.offerings).filter((o) => o && (o.taxonomyLeafId || o.name || o.customCategoryRequest))
 
 /** Everything the supplier says it offers, by category. */
 export const categoriesOf = (ps = {}) => [
   ...new Set(
     [
-      ...["productCategories", "serviceCategories", "categories"].flatMap((k) => list(ps[k]).map(nameOf)),
+      ...["productCategories", "serviceCategories", "categories"].flatMap((k) => list(ps[k]).flatMap(namesIn)),
       ...offerings(ps).map((o) => getLeafById(canonicalLeafId(o.taxonomyLeafId))?.category || o.customCategoryRequest || o.name),
     ].filter((c) => !blank(c))
   ),

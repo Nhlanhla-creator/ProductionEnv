@@ -41,7 +41,7 @@ class VerificationNudgeService {
         <p style="color: #666; font-size: 12px; margin: 0; line-height: 1.6;">
           This is an automated message from BigMarketplace.<br>
           ${actionNote}<br>
-          Questions? Contact our verification desk at <a href="mailto:verify@bigmarketplace.africa" style="color: ${this.colors.primary}; text-decoration: none;">verify@bigmarketplace.africa</a>
+          Questions? Contact our verification desk at <a href="mailto:hello@bigmarketplace.africa" style="color: ${this.colors.primary}; text-decoration: none;">hello@bigmarketplace.africa</a>
         </p>
       </div>
     `;

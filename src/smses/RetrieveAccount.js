@@ -15,7 +15,7 @@ import { askServerToSaveSummary } from "../services/companySummary"
 
 const homeFor = (roles) => DASHBOARD_ROUTES[normaliseRoles(roles)[0]] || "/"
 
-const SUPPORT = "support@bigmarketplace.africa"
+const SUPPORT = "hello@bigmarketplace.africa"
 
 export default function RetrieveAccount() {
   const { user, userData, loading } = useAuth()

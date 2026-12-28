@@ -1,8 +1,17 @@
 import Sidebar from "../../components/profile/sidebar/Sidebar"
 import { useUserProfile } from "../../hooks/useUserProfile"
 import { catalystMenuItems } from "../../config/menuConfig"
-import { catalystMenuFor } from "../catalystKinds"
+import { GraduationCap } from "lucide-react"
+import { catalystMenuFor, isUniversity } from "../catalystKinds"
 import { useCatalystKinds } from "../useCatalystKinds"
+
+/** Universities get My Students straight after Home (catalyst round step 3). */
+const withStudents = (items, kinds) => {
+  if (!isUniversity(kinds || [])) return items
+  const at = Math.max(0, items.findIndex((i) => i.label === "Home") + 1)
+  const students = { id: "students", label: "My Students", icon: <GraduationCap size={18} />, route: "/support-students" }
+  return [...items.slice(0, at), students, ...items.slice(at)]
+}
 
 function CatalystSidebar() {
   const { userName } = useUserProfile(
@@ -16,7 +25,7 @@ function CatalystSidebar() {
 
   return (
     <Sidebar
-      menuItems={catalystMenuFor(kinds || [], catalystMenuItems)}
+      menuItems={withStudents(catalystMenuFor(kinds || [], catalystMenuItems), kinds)}
       userName={userName}
       portalTitle="Catalyst Dashboard"
       storageKey="catalystSidebarCollapsed"
