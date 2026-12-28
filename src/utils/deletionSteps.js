@@ -15,7 +15,7 @@
  */
 import { normaliseRoles } from "./roleRoutes"
 import {
-  anonymousProfile, anonymousTender, anonymousRequest, anonymousCapTable, anonymousLoans, bidFromFormerSupplier, bidToFormerCorporate,
+  anonymousProfile, anonymousTender, anonymousRequest, anonymousCapTable, anonymousLoans, anonymousUniversityLink, bidFromFormerSupplier, bidToFormerCorporate,
   identityOf, identityRemover, scrubLinkedRecord, LINK_FIELDS, FORMER_MEMBER,
 } from "./anonymise"
 import {
@@ -207,7 +207,7 @@ async function each(items, fn) {
   const queue = [...items]
   await Promise.all(Array.from({ length: Math.min(20, queue.length) }, async () => { while (queue.length) await fn(queue.shift()) }))
 }
-const PROFILE_COPY = { "cap-table": anonymousCapTable, "loan-repayments": anonymousLoans }
+const PROFILE_COPY = { "cap-table": anonymousCapTable, "loan-repayments": anonymousLoans, universityLinks: anonymousUniversityLink }
 
 /**
  * Day 30: remove personal information for the given roles and keep the anonymous record.

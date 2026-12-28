@@ -231,6 +231,12 @@ export const anonymousCapTable = (record = {}, at = new Date().toISOString()) =>
   anonymised: true, anonymisedAt: at,
 })
 
+/** An intern's university choice: only which university it was, and sharing stops. */
+export const anonymousUniversityLink = (record = {}, at = new Date().toISOString()) => ({
+  universityId: record.universityId || null, universityName: record.universityName || null, otherName: record.otherName || null,
+  share: false, anonymised: true, anonymisedAt: at,
+})
+
 /** Loan repayments: My Portfolio reads the status and the warning flags. */
 export const anonymousLoans = (record = {}, at = new Date().toISOString()) => ({
   ...anonymise(record), ...(Array.isArray(record.flags) ? { flags: record.flags.filter((f) => typeof f === "string" && f.length <= 60 && !looksPersonal(f)) } : {}),

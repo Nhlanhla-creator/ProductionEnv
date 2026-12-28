@@ -27,7 +27,7 @@ export const profileIds = (name, uid) => (name === "cmfProfiles" ? [uid, `${uid}
 /** Market data that goes with a profile: kept, made anonymous. */
 export const KEPT_WITH = {
   universalProfiles: ["bigEvaluations", "cap-table", "loan-repayments"],
-  internProfiles: ["internEvaluations"],
+  internProfiles: ["internEvaluations", "universityLinks"], // which university it was, with sharing off (catalyst round step 3)
 }
 
 /**
@@ -46,7 +46,7 @@ export const DELETED_WITH = {
     "combinedEvaluations", "capitalNavigationEvaluations", "fundabilityEvaluations", "profileEvaluations", "leadershipEvaluations",
   ],
   internProfiles: [
-    "internSummaries", "universityLinks", "InternSummaryReports", "aiAcademicEvaluation", "aiPresentationEvaluation",
+    "internSummaries", "InternSummaryReports", "aiAcademicEvaluation", "aiPresentationEvaluation",
     "aiProfessionalSkillsEvaluation", "aiWorkExperienceEvaluation",
   ],
 }
