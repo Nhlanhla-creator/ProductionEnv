@@ -93,6 +93,7 @@ export default function MatchedSuppliersPage() {
 
   return (
     <div
+      className="prism-page"
       style={{
         padding: "24px 32px",
         minHeight: "100vh",

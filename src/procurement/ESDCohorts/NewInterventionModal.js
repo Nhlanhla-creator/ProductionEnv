@@ -216,7 +216,7 @@ export default function NewInterventionModal({
           </div>
 
           {/* Provider & Owner Row */}
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", marginBottom: "14px" }}>
+          <div className="prism-form-row" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", marginBottom: "14px" }}>
             <div>
               <label style={labelStyle}>Given by *</label>
               <input
@@ -242,7 +242,7 @@ export default function NewInterventionModal({
           </div>
 
           {/* Due Date & Status Row */}
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", marginBottom: "14px" }}>
+          <div className="prism-form-row" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", marginBottom: "14px" }}>
             <div>
               <label style={labelStyle}>Due date *</label>
               <input
@@ -284,7 +284,7 @@ export default function NewInterventionModal({
           </div>
 
           {/* Funding Source & Amount */}
-          <div style={{ display: "grid", gridTemplateColumns: "1.2fr 0.8fr", gap: "12px", marginBottom: "20px" }}>
+          <div className="prism-form-row" style={{ display: "grid", gridTemplateColumns: "1.2fr 0.8fr", gap: "12px", marginBottom: "20px" }}>
             <div>
               <label style={labelStyle}>Paid for by *</label>
               <select

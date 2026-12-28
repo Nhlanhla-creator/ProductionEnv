@@ -116,6 +116,21 @@ export function profileProgress(goals, profile) {
   return Math.round((steps.filter((s) => s.done).length / steps.length) * 100)
 }
 
+const TENDER_NAMES = {
+  "requirements.mandatoryCIPC": "Company Registration Certificate",
+  "requirements.mandatoryTax": "Tax Clearance Certificate",
+  "requirements.mandatoryCOIDA": "COIDA Letter of Good Standing",
+  "requirements.mandatoryBankLetter": "Bank Details Confirmation Letter",
+}
+/** The documents this corporate has said it asks suppliers for, by their names on a tender. Only saved answers count. */
+export const documentsAsked = (profile = {}) => Object.keys(TENDER_NAMES).filter((path) => get(profile, path) === true).map((path) => TENDER_NAMES[path])
+
+/** Contact details given at sign-up, for questions with no saved answer yet: { path: value }. */
+export function fromSignUp(profile = {}, account) {
+  const known = { "organisation.primaryContact.name": account?.username, "organisation.primaryContact.email": account?.email }
+  return Object.fromEntries(Object.entries(known).filter(([path, v]) => filled(v) && !filled(get(profile, path))))
+}
+
 /** The answers of one step, in the shape they are saved in: { organisation: {...}, demandContext: {...} } */
 export function toSave(step, profile, draft, now = new Date()) {
   const out = {}

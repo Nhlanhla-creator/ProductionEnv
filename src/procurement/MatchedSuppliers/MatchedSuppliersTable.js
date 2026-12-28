@@ -36,6 +36,7 @@ import {
   X,
 } from "lucide-react"
 import { day } from "../data/words"
+import { CARD_CSS } from "../data/cardCss"
 import { NOT_PROVIDED, bbbeeNumber, documentsText } from "../data/supplierFacts"
 
 import {
@@ -333,6 +334,8 @@ function RequirementFitCell({ fit, onClick }) {
     </div>
   )
 }
+
+const SORTS = [["requirementFit:down", "Best match first"], ["bigScore:down", "Highest BIG Score first"], ["name:up", "Name, A to Z"]]
 
 export default function MatchedSuppliersTable({
   suppliers = [],
@@ -679,7 +682,7 @@ export default function MatchedSuppliersTable({
     switch (colKey) {
       case "offeringCategory":
         return (
-          <td key={colKey} style={baseStyle}>
+          <td key={colKey} data-label={colDef?.label} style={baseStyle}>
             <span
               style={{
                 background: "var(--wl-bg, #F5F0E1)",
@@ -698,21 +701,21 @@ export default function MatchedSuppliersTable({
 
       case "location":
         return (
-          <td key={colKey} style={{ ...baseStyle, fontSize: "0.8rem", color: "var(--wl-primary, #5D4037)" }}>
+          <td key={colKey} data-label={colDef?.label} style={{ ...baseStyle, fontSize: "0.8rem", color: "var(--wl-primary, #5D4037)" }}>
             {supplier.location}
           </td>
         )
 
       case "bbbeeLevel":
         return (
-          <td key={colKey} style={{ ...baseStyle, fontSize: "0.8rem", fontWeight: 500, color: "var(--wl-primary, #4A352F)" }}>
+          <td key={colKey} data-label={colDef?.label} style={{ ...baseStyle, fontSize: "0.8rem", fontWeight: 500, color: "var(--wl-primary, #4A352F)" }}>
             {supplier.bbbeeLevel}
           </td>
         )
 
       case "bigScore":
         return (
-          <td key={colKey} style={{ ...baseStyle, textAlign: "center" }}>
+          <td key={colKey} data-label={colDef?.label} style={{ ...baseStyle, textAlign: "center" }}>
             <div
               onClick={() => onOpenBigScore && onOpenBigScore(supplier)}
               role="button"
@@ -744,7 +747,7 @@ export default function MatchedSuppliersTable({
 
       case "requirementFit":
         return (
-          <td key={colKey} style={{ ...baseStyle, textAlign: "center" }}>
+          <td key={colKey} data-label={colDef?.label} style={{ ...baseStyle, textAlign: "center" }}>
             <RequirementFitCell
               fit={supplier.requirementFit}
               onClick={() => onOpenMatchReason && onOpenMatchReason(supplier)}
@@ -754,7 +757,7 @@ export default function MatchedSuppliersTable({
 
       case "passportStatus":
         return (
-          <td key={colKey} style={{ ...baseStyle, textAlign: "center" }}>
+          <td key={colKey} data-label={colDef?.label} style={{ ...baseStyle, textAlign: "center" }}>
             <div
               onClick={() => onOpenPassportReview && onOpenPassportReview(supplier)}
               role="button"
@@ -813,21 +816,21 @@ export default function MatchedSuppliersTable({
 
       case "capacity":
         return (
-          <td key={colKey} style={{ ...baseStyle, fontSize: "0.75rem", color: "var(--wl-primary, #5D4037)" }}>
+          <td key={colKey} data-label={colDef?.label} style={{ ...baseStyle, fontSize: "0.75rem", color: "var(--wl-primary, #5D4037)" }}>
             {supplier.capacity || "-"}
           </td>
         )
 
       case "ownershipProfile":
         return (
-          <td key={colKey} style={{ ...baseStyle, fontSize: "0.75rem", color: "var(--wl-primary, #5D4037)" }}>
+          <td key={colKey} data-label={colDef?.label} style={{ ...baseStyle, fontSize: "0.75rem", color: "var(--wl-primary, #5D4037)" }}>
             {supplier.ownershipProfile || "-"}
           </td>
         )
 
       case "lastUpdated":
         return (
-          <td key={colKey} style={{ ...baseStyle, fontSize: "0.75rem", color: "var(--wl-text-muted, #8D6E63)" }}>
+          <td key={colKey} data-label={colDef?.label} style={{ ...baseStyle, fontSize: "0.75rem", color: "var(--wl-text-muted, #8D6E63)" }}>
             {day(supplier.lastUpdated, "-")}
           </td>
         )
@@ -895,7 +898,7 @@ export default function MatchedSuppliersTable({
           </div>
 
           {/* Quick Toolbar Actions */}
-          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+          <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "10px" }}>
             {selectedIds.length >= 2 && (
               <button
                 onClick={() => {
@@ -1110,6 +1113,17 @@ export default function MatchedSuppliersTable({
             <option value={85}>85% or more</option>
           </select>
 
+          {/* The cards on a narrow screen have no headings to sort by */}
+          <select
+            aria-label="Sort suppliers"
+            value={`${sortField}:${sortAsc ? "up" : "down"}`}
+            onChange={(e) => { const [field, way] = e.target.value.split(":"); setSortField(field); setSortAsc(way === "up") }}
+            style={{ padding: "6px 10px", borderRadius: "6px", border: "1px solid var(--wl-border, #E4E4E4)", background: "#FFFFFF", fontSize: "0.775rem", color: "var(--wl-primary, #4A352F)" }}
+          >
+            {SORTS.some(([v]) => v === `${sortField}:${sortAsc ? "up" : "down"}`) ? null : <option value={`${sortField}:${sortAsc ? "up" : "down"}`}>Sorted by {PROCUREMENT_COLUMN_DEFS[sortField]?.label || "name"}</option>}
+            {SORTS.map(([v, text]) => <option key={v} value={v}>{text}</option>)}
+          </select>
+
           <div style={{ marginLeft: "auto", fontSize: "0.775rem", color: "var(--wl-text-muted, #8D6E63)" }}>
             Showing <strong>{sortedSuppliers.length}</strong> of <strong>{suppliers.length}</strong> matched suppliers
           </div>
@@ -1126,8 +1140,9 @@ export default function MatchedSuppliersTable({
           boxShadow: "0 2px 8px rgba(0,0,0,0.04)",
         }}
       >
-        <div style={{ overflowX: "auto", width: "100%" }}>
+        <div className="prism-fit prism-fit-widest" style={{ overflowX: "auto", width: "100%" }}>
           {/* Header styling and layout rules copied from AdvisorCohorts */}
+          <style>{CARD_CSS}</style>
           <style>{`
             .mc-th { color: var(--wl-bg, #FAF7F2) !important; vertical-align: top !important; }
             .mc-th-draggable { cursor: grab; }
@@ -1139,7 +1154,7 @@ export default function MatchedSuppliersTable({
             .mc-fit td { word-break: break-word; }
           `}</style>
 
-          <table className="mc-fit" style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", tableLayout: "auto" }}>
+          <table className="mc-fit prism-cards" style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", tableLayout: "auto" }}>
             {/* Table Header */}
             <thead>
               <tr style={{ background: "var(--wl-primary, #4A352F)", color: "var(--wl-bg, #FAF7F2)", fontSize: "0.8rem", borderBottom: "2px solid var(--wl-primary-dark, #3E2B26)" }}>
@@ -1353,7 +1368,7 @@ export default function MatchedSuppliersTable({
                       }}
                     >
                       {/* Checkbox */}
-                      <td style={{ padding: cellPadding, textAlign: "center", width: "44px", minWidth: "44px", maxWidth: "44px" }}>
+                      <td data-label="Compare" className="prism-pick" style={{ padding: cellPadding, textAlign: "center", width: "44px", minWidth: "44px", maxWidth: "44px" }}>
                         <input
                           type="checkbox"
                           checked={isSelected}
@@ -1405,7 +1420,7 @@ export default function MatchedSuppliersTable({
                       })}
 
                       {/* Row Actions */}
-                      <td style={{ padding: cellPadding, textAlign: "center", ...widthStyle(ACTION_KEY, FIXED_WIDTHS[ACTION_KEY]) }}>
+                      <td data-label="Actions" style={{ padding: cellPadding, textAlign: "center", ...widthStyle(ACTION_KEY, FIXED_WIDTHS[ACTION_KEY]) }}>
                         <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "5px" }}>
                           {showInspect && (
                           <button

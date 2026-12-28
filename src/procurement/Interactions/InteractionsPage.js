@@ -28,6 +28,7 @@ import { useProcurementInteractions } from "../hooks/useProcurementInteractions"
 import { useProcurementMatches } from "../hooks/useProcurementMatches"
 import { useBuyerProfile } from "../hooks/useBuyerProfile"
 import { day, say } from "../data/words"
+import { CARD_CSS } from "../data/cardCss"
 import RFIDialogModal from "./RFIDialogModal"
 import ProcurementSupplierModal from "../SupplierDetail/ProcurementSupplierModal"
 import PortalRegistrationModal from "../StageGate/PortalRegistrationModal"
@@ -95,6 +96,7 @@ export default function InteractionsPage() {
 
   return (
     <div
+      className="prism-page"
       style={{
         padding: "24px 32px",
         minHeight: "100vh",
@@ -102,6 +104,7 @@ export default function InteractionsPage() {
         color: "var(--wl-primary, #4A352F)",
       }}
     >
+      <style>{CARD_CSS}</style>
       {/* Toast Notification */}
       {toastMessage && (
         <div
@@ -200,7 +203,7 @@ export default function InteractionsPage() {
       </div>
 
       {/* Main Tab Controls */}
-      <div style={{ display: "flex", gap: "10px", marginBottom: "16px" }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "10px", marginBottom: "16px" }}>
         <button
           onClick={() => setActiveTab("rfis")}
           style={{
@@ -341,6 +344,7 @@ export default function InteractionsPage() {
 
           {/* RFIs Table */}
           <div
+            className="prism-fit"
             style={{
               background: "#FFFFFF",
               border: "1px solid var(--wl-border, #E6D7C3)",
@@ -348,7 +352,7 @@ export default function InteractionsPage() {
               overflow: "hidden",
             }}
           >
-            <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
+            <table className="prism-cards" style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
               <thead>
                 <tr style={{ background: "var(--wl-primary, #4A352F)", color: "var(--wl-bg, #FAF7F2)", fontSize: "0.8rem" }}>
                   <th style={{ padding: "12px 16px" }}>Supplier</th>
@@ -380,7 +384,7 @@ export default function InteractionsPage() {
                         {item.supplierName}
                       </td>
 
-                      <td style={{ padding: "12px 16px" }}>
+                      <td data-label="About" style={{ padding: "12px 16px" }}>
                         <span
                           style={{
                           display: "inline-block",
@@ -396,7 +400,7 @@ export default function InteractionsPage() {
                         </span>
                       </td>
 
-                      <td style={{ padding: "12px 16px", maxWidth: "260px" }}>
+                      <td data-label="Request" style={{ padding: "12px 16px", maxWidth: "260px" }}>
                         <div style={{ fontSize: "0.825rem", fontWeight: 600, color: "var(--wl-primary, #4A352F)" }}>
                           {item.subject}
                         </div>
@@ -410,7 +414,7 @@ export default function InteractionsPage() {
                         )}
                       </td>
 
-                      <td style={{ padding: "12px 16px", textAlign: "center" }}>
+                      <td data-label="Status" style={{ padding: "12px 16px", textAlign: "center" }}>
                         <span
                           style={{
                           display: "inline-block",
@@ -440,16 +444,16 @@ export default function InteractionsPage() {
                         </span>
                       </td>
 
-                      <td style={{ padding: "12px 16px", fontSize: "0.775rem", color: "var(--wl-primary, #5D4037)" }}>
+                      <td data-label="Sent by" style={{ padding: "12px 16px", fontSize: "0.775rem", color: "var(--wl-primary, #5D4037)" }}>
                         {item.createdBy}
                         <div style={{ fontSize: "0.7rem", color: "var(--wl-text-muted, #A89482)" }}>{item.buyerRole}</div>
                       </td>
 
-                      <td style={{ padding: "12px 16px", fontSize: "0.775rem", color: "var(--wl-primary, #5D4037)" }}>
+                      <td data-label="Reply by" style={{ padding: "12px 16px", fontSize: "0.775rem", color: "var(--wl-primary, #5D4037)" }}>
                         {day(item.dueDate)}
                       </td>
 
-                      <td style={{ padding: "12px 16px", textAlign: "center" }}>
+                      <td data-label="Actions" style={{ padding: "12px 16px", textAlign: "center" }}>
                         <div style={{ display: "flex", justifyContent: "center", gap: "6px" }}>
                           {item.status === "Submitted" && (
                             <button
@@ -523,6 +527,7 @@ export default function InteractionsPage() {
       {/* TAB 2: SHORTLISTS */}
       {activeTab === "shortlists" && (
         <div
+          className="prism-fit"
           style={{
             background: "#FFFFFF",
             border: "1px solid var(--wl-border, #E6D7C3)",
@@ -530,7 +535,7 @@ export default function InteractionsPage() {
             overflow: "hidden",
           }}
         >
-          <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
+          <table className="prism-cards" style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
             <thead>
               <tr style={{ background: "var(--wl-primary, #4A352F)", color: "var(--wl-bg, #FAF7F2)", fontSize: "0.8rem" }}>
                 <th style={{ padding: "12px 16px" }}>Supplier</th>
@@ -562,30 +567,30 @@ export default function InteractionsPage() {
                       {s.supplierName}
                     </td>
 
-                    <td style={{ padding: "12px 16px", fontSize: "0.8rem", color: "var(--wl-primary, #5D4037)" }}>
+                    <td data-label="Category" style={{ padding: "12px 16px", fontSize: "0.8rem", color: "var(--wl-primary, #5D4037)" }}>
                       {given(s.offeringCategory)}
                     </td>
 
-                    <td style={{ padding: "12px 16px", fontSize: "0.8rem", color: "var(--wl-primary, #5D4037)" }}>
+                    <td data-label="Location" style={{ padding: "12px 16px", fontSize: "0.8rem", color: "var(--wl-primary, #5D4037)" }}>
                       {given(s.location)}
                     </td>
 
-                    <td style={{ padding: "12px 16px", textAlign: "center", fontWeight: 700 }}>
+                    <td data-label="BIG Score" style={{ padding: "12px 16px", textAlign: "center", fontWeight: 700 }}>
                       {scoreText(s.bigScore)}
                     </td>
 
-                    <td style={{ padding: "12px 16px", textAlign: "center", fontWeight: 700, color: "#2E7D32" }}>
+                    <td data-label="Match" style={{ padding: "12px 16px", textAlign: "center", fontWeight: 700, color: "#2E7D32" }}>
                       {Number.isFinite(s.requirementFit) ? `${s.requirementFit}%` : "Not scored"}
                     </td>
 
-                    <td style={{ padding: "12px 16px", fontSize: "0.75rem", color: "var(--wl-text-muted, #6D4C41)" }}>
+                    <td data-label="Why and by whom" style={{ padding: "12px 16px", fontSize: "0.75rem", color: "var(--wl-text-muted, #6D4C41)" }}>
                       <div>{!s.reason || s.reason === "Qualified in Matched Suppliers" ? "Matches what you need" : s.reason}</div>
                       <div style={{ fontSize: "0.7rem", color: "var(--wl-text-muted, #A89482)" }}>
                         By <strong>{s.shortlistedBy}</strong> ({day(s.timestamp)})
                       </div>
                     </td>
 
-                    <td style={{ padding: "12px 16px", textAlign: "center" }}>
+                    <td data-label="Actions" style={{ padding: "12px 16px", textAlign: "center" }}>
                       <div style={{ display: "flex", justifyContent: "center", gap: "6px" }}>
                         <button
                           onClick={() => {

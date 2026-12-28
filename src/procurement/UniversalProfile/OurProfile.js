@@ -8,7 +8,8 @@ import { useEffect, useRef, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { Check, Plus } from "lucide-react"
 import { BRAND, INK, KIT_CSS, RADIUS, STATUS, TYPE, ui } from "../../design/kit"
-import { answer, problems, profileSteps, toSave } from "../data/profileSteps"
+import { answer, fromSignUp, problems, profileSteps, toSave } from "../data/profileSteps"
+import { useAuth } from "../../context/useAuth"
 import { accountKey } from "../hooks/prismRecords"
 import { useBuyerProfile } from "../hooks/useBuyerProfile"
 import { usePrismGoals } from "../hooks/usePrismGoals"
@@ -122,6 +123,11 @@ export default function OurProfile() {
   const heading = useRef(null)
   const goalsTop = useRef(null)
 
+  // What they told us at sign-up fills the blanks. It is saved with the step, once they have seen it
+  const { userData } = useAuth()
+  const signUp = loading ? {} : fromSignUp(profile, userData)
+  const shown = { ...signUp, ...draft }
+
   const steps = profileSteps(goals, profile)
   const open = steps.find((s) => s.id === openId && s.fields)
   const next = steps.find((s) => !s.done && !s.soon)
@@ -157,7 +163,7 @@ export default function OurProfile() {
 
   const save = async (e) => {
     e.preventDefault()
-    const found = problems(open, profile, draft)
+    const found = problems(open, profile, shown)
     setErrors(found)
     const first = open.fields.find((f) => found[f.path])
     if (first) {
@@ -168,7 +174,7 @@ export default function OurProfile() {
       return
     }
     const saved = draft
-    const sections = toSave(open, profile, draft)
+    const sections = toSave(open, profile, shown)
     if (!(await saveSections(sections))) return // the page says so; what was typed stays
     // Anything typed while it was saving is kept
     setDraft((d) => Object.fromEntries(Object.entries(d).filter(([p, v]) => !(pathsOf(open).includes(p) && v === saved[p]))))
@@ -240,7 +246,7 @@ export default function OurProfile() {
               if (!fields.length) return null
               const grid = (
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 260px), 1fr))", gap: 20 }}>
-                  {fields.map((f) => <Field key={f.path || f.label} field={f} profile={profile} draft={draft} set={set} error={errors[f.path]} />)}
+                  {fields.map((f) => <Field key={f.path || f.label} field={f.path in signUp && !(f.path in draft) ? { ...f, hint: "From your sign-up. Change it if it isn't right." } : f} profile={profile} draft={shown} set={set} error={errors[f.path]} />)}
                 </div>
               )
               return i === 0 ? <div key="main">{grid}</div> : (

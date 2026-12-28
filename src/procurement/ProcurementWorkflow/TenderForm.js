@@ -40,10 +40,14 @@ function Field({ name, label, error, children }) {
 
 /**
  * tender: the saved tender, or null for a new one. shared: BIG's own site, where tenders can be published.
+ * askedDocuments: what Our profile says suppliers must send; a new tender starts with these ticked.
  * preferredCount: suppliers who would be invited (null while they load). onSave(form) and onPublish(form) resolve to true once saved.
  */
-export default function TenderForm({ tender, shared, preferredCount, hasName = true, onSave, onPublish, onCancel }) {
-  const [form, setForm] = useState(() => ({ ...EMPTY_TENDER, ...Object.fromEntries(Object.keys(EMPTY_TENDER).filter((k) => tender?.[k] !== undefined).map((k) => [k, tender[k] ?? EMPTY_TENDER[k]])) }))
+export default function TenderForm({ tender, shared, preferredCount, hasName = true, askedDocuments = [], onSave, onPublish, onCancel }) {
+  const [typed, setForm] = useState(() => ({ ...EMPTY_TENDER, ...Object.fromEntries(Object.keys(EMPTY_TENDER).filter((k) => tender?.[k] !== undefined).map((k) => [k, tender[k] ?? EMPTY_TENDER[k]])) }))
+  // The profile may still be loading when the form opens, so its documents count until one is ticked or unticked here
+  const [ownDocuments, setOwnDocuments] = useState(!!tender)
+  const form = shared && !ownDocuments ? { ...typed, documents: askedDocuments } : typed
   const [errors, setErrors] = useState({})
   const [busy, setBusy] = useState(false)
   const published = !!tender?.publishedAt
@@ -111,10 +115,11 @@ export default function TenderForm({ tender, shared, preferredCount, hasName = t
         <>
           <fieldset style={group}>
             <legend style={legend}>What suppliers send</legend>
+            {!tender && askedDocuments.length > 0 && <div style={hint}>Ticked from Our profile. Change them for this tender if you need to.</div>}
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))", gap: "4px 16px" }}>
               {TENDER_DOCUMENTS.map((d) => (
                 <label key={d} style={{ ...labelStyle, fontWeight: 400, display: "flex", gap: "8px", alignItems: "center", minHeight: "36px", margin: 0 }}>
-                  <input type="checkbox" checked={form.documents.includes(d)} onChange={() => setForm((f) => ({ ...f, documents: f.documents.includes(d) ? f.documents.filter((x) => x !== d) : [...f.documents, d] }))} /> {d}
+                  <input type="checkbox" checked={form.documents.includes(d)} onChange={() => { const now = form.documents; setOwnDocuments(true); setForm((f) => ({ ...f, documents: now.includes(d) ? now.filter((x) => x !== d) : [...now, d] })) }} /> {d}
                 </label>
               ))}
             </div>

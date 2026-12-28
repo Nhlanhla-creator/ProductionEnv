@@ -167,6 +167,24 @@ export function profileFacts(p = {}) {
   };
 }
 
+const NUMBERS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, nine: 9, twelve: 12 };
+/** How long the work runs, in months, when the tender says so: "(36 months)", "three-year contract", "for 24 months". Null when it doesn't. */
+export function monthsOf(o) {
+  const n = "(\\d{1,2}|one|two|three|four|five|six|nine|twelve)[\\s-]*(month|year)";
+  const said = new RegExp(`\\b${n}`, "i").exec(o.title || "")
+    || new RegExp(`\\b(?:for|over) (?:a period of )?${n}|\\b${n}s? (?:framework|(?:\\w+ )?contract)`, "i").exec(`${o.description_short || ""} ${o.plain_summary || ""}`);
+  if (!said) return null;
+  const [count, unit] = said.slice(1).filter(Boolean);
+  return (NUMBERS[count.toLowerCase()] || Number(count)) * (/year/i.test(unit) ? 12 : 1) || null;
+}
+
+/** What a tender is worth in its busiest year, and the words for it. Three years is assumed, and said, when no length is given. */
+function yearly(o, value) {
+  const months = monthsOf(o);
+  if (!months) return [value / 3, `About ${fmtRand(value / 3)} a year if it runs three years`];
+  return months <= 12 ? [value, `Up to ${fmtRand(value)} over ${months} ${months === 1 ? "month" : "months"}`] : [value / (months / 12), `About ${fmtRand(value / (months / 12))} a year over ${months} months`];
+}
+
 /**
  * Score an opportunity for an SME, 0 to 100, with the reasons. Tenders: fit 40, where 20, size 20, can bid 20.
  * Other types: fit 50, where 30, eligibility 20 (eligibility is shown, not judged, until the backend reads it).
@@ -195,9 +213,12 @@ export function matchScore(o, facts, docStatus) {
     const v = o.estimated_value_max || o.estimated_value_min;
     if (!v) { size = 12; reasons.push(["unknown", "Value not stated."]); }
     else if (!facts.revenue) { size = 10; reasons.push(["unknown", "Add your annual turnover to the Universal Profile to check the contract size."]); }
-    else if (v / 3 <= facts.revenue * 1.5) { size = 20; reasons.push(["good", `About ${fmtRand(v / 3)} a year if it runs three years: within your size.`]); }
-    else if (v / 3 <= facts.revenue * 3) { size = 10; reasons.push(["partly", `About ${fmtRand(v / 3)} a year if it runs three years: large for your turnover; a partner would help.`]); }
-    else { size = 3; reasons.push(["poor", `About ${fmtRand(v / 3)} a year if it runs three years: well above your turnover. Bid with a partner.`]); }
+    else {
+      const [perYear, says] = yearly(o, v);
+      if (perYear <= facts.revenue * 1.5) { size = 20; reasons.push(["good", `${says}: within your size.`]); }
+      else if (perYear <= facts.revenue * 3) { size = 10; reasons.push(["partly", `${says}: large for your turnover; a partner would help.`]); }
+      else { size = 3; reasons.push(["poor", `${says}: well above your turnover. Bid with a partner.`]); }
+    }
     can = canBid(o, docStatus);
     bid = Math.round(20 * can.share);
     reasons.push([can.share === 1 ? "good" : can.share >= 0.6 ? "partly" : "poor", can.share === 1 ? "You hold every listed returnable." : `${can.missing.length} of ${can.items.length} returnables still to get.`]);

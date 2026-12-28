@@ -162,7 +162,7 @@ export default function CohortDetailView({
   })
 
   return (
-    <div style={{ padding: "24px 32px", maxWidth: "1400px", margin: "0 auto", boxSizing: "border-box" }}>
+    <div className="prism-page" style={{ padding: "24px 32px", maxWidth: "1400px", margin: "0 auto", boxSizing: "border-box" }}>
       {/* Top Navigation & Breadcrumb */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
         <button
@@ -456,8 +456,8 @@ export default function CohortDetailView({
               </button>
             </div>
           ) : (
-            <div style={{ overflowX: "auto" }}>
-              <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
+            <div className="prism-fit prism-fit-wide" style={{ overflowX: "auto" }}>
+              <table className="prism-cards" style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
                 <thead>
                   <tr style={{ background: "var(--wl-bg, #F5EFEB)", borderBottom: "1px solid var(--wl-border, #E6D7C3)" }}>
                     <th style={{ padding: "12px 16px", fontSize: "0.75rem", fontWeight: 700, color: "var(--wl-primary, #4A352F)" }}>
@@ -523,12 +523,12 @@ export default function CohortDetailView({
                           </div>
                         </td>
 
-                        <td style={{ padding: "14px 16px", fontSize: "0.8rem", color: "var(--wl-primary, #5D4037)" }}>
+                        <td data-label="Location" style={{ padding: "14px 16px", fontSize: "0.8rem", color: "var(--wl-primary, #5D4037)" }}>
                           {m.location}
                         </td>
 
                         {/* Score at the start (Locked) */}
-                        <td style={{ padding: "14px 16px", textAlign: "center" }}>
+                        <td data-label="Score at the start" style={{ padding: "14px 16px", textAlign: "center" }}>
                           <div style={{ display: "inline-flex", alignItems: "center", gap: "4px", fontSize: "0.85rem", fontWeight: 700, color: "var(--wl-text-muted, #6D4C41)" }}>
                             <Lock size={12} color="var(--wl-text-muted, #8D6E63)" title="The BIG Score when it joined" />
                             <span>{scoreText(m.baselineScore)}</span>
@@ -539,7 +539,7 @@ export default function CohortDetailView({
                         </td>
 
                         {/* Score now */}
-                        <td style={{ padding: "14px 16px", textAlign: "center" }}>
+                        <td data-label="Score now" style={{ padding: "14px 16px", textAlign: "center" }}>
                           <div style={{ fontSize: "0.925rem", fontWeight: 800, color: "var(--wl-primary, #4A352F)" }}>
                             {scoreText(m.currentScore)}
                           </div>
@@ -549,7 +549,7 @@ export default function CohortDetailView({
                         </td>
 
                         {/* Improvement Score */}
-                        <td style={{ padding: "14px 16px", textAlign: "center" }}>
+                        <td data-label="Improvement" style={{ padding: "14px 16px", textAlign: "center" }}>
                           <span
                             style={{
                               display: "inline-block",
@@ -566,7 +566,7 @@ export default function CohortDetailView({
                         </td>
 
                         {/* Current support (Clickable) */}
-                        <td style={{ padding: "14px 16px", maxWidth: "230px" }}>
+                        <td data-label="Current support" style={{ padding: "14px 16px", maxWidth: "230px" }}>
                           <div
                             onClick={() => setSelectedMemberForInterventions(m)}
                             role="button"
@@ -600,7 +600,7 @@ export default function CohortDetailView({
                         </td>
 
                         {/* What to work on (Clickable) */}
-                        <td style={{ padding: "14px 16px" }}>
+                        <td data-label="What to work on" style={{ padding: "14px 16px" }}>
                           <button
                             type="button"
                             onClick={() => setSelectedMemberForConstraint(m)}
@@ -628,7 +628,7 @@ export default function CohortDetailView({
                           </button>
                         </td>
 
-                        <td style={{ padding: "14px 16px" }}>
+                        <td data-label="Stage" style={{ padding: "14px 16px" }}>
                           <span
                             style={{
                               display: "inline-block",
@@ -654,7 +654,7 @@ export default function CohortDetailView({
                           </span>
                         </td>
 
-                        <td style={{ padding: "14px 16px", textAlign: "right" }}>
+                        <td data-label="Actions" style={{ padding: "14px 16px", textAlign: "right" }}>
                           <div style={{ display: "flex", justifyContent: "flex-end", gap: "6px" }}>
                             <button
                               onClick={() => onOpenAddIntervention?.(m)}
