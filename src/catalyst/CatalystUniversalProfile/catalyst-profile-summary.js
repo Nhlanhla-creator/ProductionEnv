@@ -18,6 +18,7 @@ import {
   CheckCircle2,
 } from "lucide-react"
 import { documentsList as documentUploadList } from "./catalyst-document-upload"
+import { labelFor } from "./profileCleanup"
 
 const CatalystProfileSummary = ({ formData, onEdit }) => {
   const [expandedSections, setExpandedSections] = useState({
@@ -561,10 +562,10 @@ const CatalystProfileSummary = ({ formData, onEdit }) => {
                             },
                           ]
                         : []),
-                      { label: "Legal Entity Type", value: summaryData?.legalEntityType },
+                      { label: "Legal Entity Type", value: labelFor("legalEntityType", summaryData?.legalEntityType) },
                       { label: "Registration Number", value: summaryData?.registrationNumber },
-                      { label: "Industry Sector", value: summaryData?.industrySector },
-                      { label: "Company Size", value: summaryData?.companySize },
+                      { label: "Industry Sector", value: labelFor("industrySector", summaryData?.industrySector) },
+                      { label: "Company Size", value: labelFor("companySize", summaryData?.companySize) },
                       { label: "Year Established", value: summaryData?.yearEstablished },
                       { label: "Website", value: summaryData?.website },
                       { label: "Brief Description", value: summaryData?.briefDescription },
@@ -573,7 +574,7 @@ const CatalystProfileSummary = ({ formData, onEdit }) => {
                         value:
                           summaryData?.referralSource === "other"
                             ? summaryData?.referralSourceOther
-                            : summaryData?.referralSource,
+                            : labelFor("referralSource", summaryData?.referralSource),
                       },
                     ].map((item, i) => (
                       <div
@@ -971,7 +972,7 @@ const CatalystProfileSummary = ({ formData, onEdit }) => {
                                     textTransform: "uppercase",
                                   }}
                                 >
-                                  {prog.programmeType || "General"}
+                                  {labelFor("programmeType", prog.programmeType) || "General"}
                                 </span>
                                 <span
                                   style={{
@@ -984,7 +985,7 @@ const CatalystProfileSummary = ({ formData, onEdit }) => {
                                     textTransform: "capitalize",
                                   }}
                                 >
-                                  Intake: {prog.intakeStatus || "Draft"}
+                                  Intake: {labelFor("intakeStatus", prog.intakeStatus) || "Draft"}
                                 </span>
                               </div>
                             </div>
@@ -1018,15 +1019,15 @@ const CatalystProfileSummary = ({ formData, onEdit }) => {
                                     ? `${brief.durationNumber} ${brief.durationUnit || "months"}`
                                     : null,
                                 },
-                                { label: "Format", value: brief.programmeFormat },
-                                { label: "Delivery Mode", value: brief.deliveryMode },
+                                { label: "Format", value: labelFor("programmeFormat", brief.programmeFormat) },
+                                { label: "Delivery Mode", value: labelFor("deliveryMode", brief.deliveryMode) },
                                 {
                                   label: "Capacity",
                                   value: brief.participantCapacity ? `${brief.participantCapacity} participants` : null,
                                 },
-                                { label: "Participation Cost", value: brief.participationCost },
+                                { label: "Participation Cost", value: labelFor("participationCost", brief.participationCost) },
                                 { label: "Sponsor Organisation", value: brief.sponsorOrganisation },
-                                { label: "Mandate", value: brief.primaryMandate },
+                                { label: "Mandate", value: labelFor("primaryMandate", brief.primaryMandate) },
                               ].map((it, idx) =>
                                 it.value ? (
                                   <div
@@ -1055,10 +1056,9 @@ const CatalystProfileSummary = ({ formData, onEdit }) => {
                                         fontSize: "14px",
                                         color: "#4a352f",
                                         fontWeight: "500",
-                                        textTransform: "capitalize",
                                       }}
                                     >
-                                      {String(it.value).replace(/_/g, " ")}
+                                      {String(it.value)}
                                     </span>
                                   </div>
                                 ) : null
@@ -1117,10 +1117,10 @@ const CatalystProfileSummary = ({ formData, onEdit }) => {
                               {[
                                 {
                                   label: "Lifecycle Stages",
-                                  value: formatArray(match.acceptedLifecycleStages || match.businessLifecycleStage),
+                                  value: formatArray(labelFor("lifecycle", match.acceptedLifecycleStages || match.businessLifecycleStage)),
                                 },
-                                { label: "Sector Focus", value: formatArray(match.sectorFocus) },
-                                { label: "Geographic Scope", value: match.geographicScope || match.geographicFocus },
+                                { label: "Sector Focus", value: formatArray(labelFor("sector", match.sectorFocus)) },
+                                { label: "Geographic Scope", value: labelFor("geographicScope", match.geographicScope || match.geographicFocus) },
                                 {
                                   label: "Support Ticket Range",
                                   value:
@@ -1187,7 +1187,7 @@ const CatalystProfileSummary = ({ formData, onEdit }) => {
                                   }}
                                 >
                                   {[
-                                    { label: "Application Window", value: app.applicationWindow },
+                                    { label: "Application Window", value: labelFor("applicationWindow", app.applicationWindow) },
                                     { label: "Review Time", value: app.estimatedReviewTime },
                                     { label: "Onboarding Time", value: app.programOnboardingTime },
                                     { label: "Selection Criteria", value: app.evaluationCriteria },
@@ -1466,7 +1466,7 @@ const CatalystProfileSummary = ({ formData, onEdit }) => {
                               label: "Business Lifecycle Stage",
                               value: formatArray(summaryData?.businessLifecycleStage),
                             },
-                            { label: "Sector Focus", value: formatArray(summaryData?.sectorFocus) },
+                            { label: "Sector Focus", value: formatArray(labelFor("sector", summaryData?.sectorFocus)) },
                             { label: "Sector Exclusions", value: formatArray(summaryData?.sectorExclusions) },
                             { label: "Geographic Focus", value: formatArray(summaryData?.geographicFocus) },
                             { label: "Selected Countries", value: formatArray(summaryData?.selectedCountries) },
@@ -1583,7 +1583,7 @@ const CatalystProfileSummary = ({ formData, onEdit }) => {
                       { label: "Instructions for Applicants", value: summaryData?.instructionsForApplying },
                       { label: "Estimated Review Time", value: summaryData?.estimatedReviewTime },
                       { label: "Program Onboarding Time", value: summaryData?.programOnboardingTime },
-                      { label: "Application Window", value: summaryData?.applicationWindow },
+                      { label: "Application Window", value: labelFor("applicationWindow", summaryData?.applicationWindow) },
                       { label: "Core Documents", value: formatArray(summaryData?.coreDocuments) },
                       { label: "Other Core Documents", value: summaryData?.coreDocumentsOther },
                       { label: "Grant Documents", value: formatArray(summaryData?.grantDocuments) },
