@@ -3,7 +3,7 @@
 import { useState, useMemo, useCallback, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { db, auth } from "../../firebaseConfig";
-import { collection, query, where, getDocs, doc, getDoc } from "firebase/firestore";
+import { collection, query, where, getDocs } from "firebase/firestore";
 import {
   TrendingUp, FileText, Search, Shield, AlertCircle,
   FileCheck, CheckCircle, XCircle, ArrowRight, LogOut,
@@ -16,7 +16,7 @@ import {
   DEFAULT_PIPELINE_CUSTOMIZATION, PIPELINE_REFRESH_EVENT,
   loadPipelineSettings, savePipelineSettings, loadCustomizationForType,
 } from "./investorStageConfig";
-import { visibleDocs } from "../../utils/listable"
+import { countFunderPool } from "../../services/funderPool"
 
 // Renders straight to <body>. Without this, `position: fixed` elements (the
 // settings modal, stage tooltips) get trapped by whatever ancestor in the
@@ -36,66 +36,6 @@ const ICONS = {
 const getIcon = (name, size = 16, color = "#4a352f") => {
   const Cmp = ICONS[name] || Target;
   return <Cmp size={size} className="text-current" style={{ color }} />;
-};
-
-// ─── Match scoring (used only to size the "Matches" entry pool) ───────────────
-const calculateHybridScore = (investorProfile, smeProfile) => {
-  if (!investorProfile || !smeProfile) return 0;
-  let totalScore = 0;
-  let maxPossibleScore = 0;
-
-  const investorSectors = Array.isArray(investorProfile.generalInvestmentPreference?.sectorFocus)
-    ? investorProfile.generalInvestmentPreference.sectorFocus.map((s) => s?.toLowerCase().trim())
-    : [];
-  const smeSectors = Array.isArray(smeProfile.entityOverview?.economicSectors)
-    ? smeProfile.entityOverview.economicSectors.map((s) => s?.toLowerCase().trim())
-    : [];
-  totalScore += investorSectors.some((inv) =>
-    smeSectors.some((sme) => sme && inv && (sme.includes(inv) || inv.includes(sme)))
-  ) ? 30 : 0;
-  maxPossibleScore += 30;
-
-  const investorStages = Array.isArray(investorProfile.generalInvestmentPreference?.investmentStage)
-    ? investorProfile.generalInvestmentPreference.investmentStage.map((s) => s?.toLowerCase().trim())
-    : [];
-  const smeStage = smeProfile.applicationOverview?.fundingStage?.toLowerCase().trim() || "";
-  totalScore += investorStages.some((inv) =>
-    inv && smeStage && (smeStage.includes(inv) || inv.includes(smeStage))
-  ) ? 25 : 0;
-  maxPossibleScore += 25;
-
-  const investorMinTicket = parseFloat(
-    investorProfile.fundDetails?.funds?.[0]?.minimumTicket?.replace(/[^\d.]/g, "") || 0
-  );
-  const investorMaxTicket = parseFloat(
-    investorProfile.fundDetails?.funds?.[0]?.maximumTicket?.replace(/[^\d.]/g, "") || Infinity
-  );
-  const smeAmount = parseFloat(smeProfile.useOfFunds?.amountRequested?.replace(/[^\d.]/g, "") || 0);
-  let ticketScore = 0;
-  if (smeAmount >= investorMinTicket && smeAmount <= investorMaxTicket) {
-    ticketScore = 25;
-  } else if (investorMinTicket > 0 && investorMaxTicket < Infinity) {
-    const range = investorMaxTicket - investorMinTicket || 1;
-    const distance = smeAmount < investorMinTicket
-      ? investorMinTicket - smeAmount
-      : smeAmount - investorMaxTicket;
-    ticketScore = Math.max(0, 25 - Math.min((distance / range) * 25, 25));
-  }
-  totalScore += ticketScore;
-  maxPossibleScore += 25;
-
-  const investorInstruments = Array.isArray(investorProfile.generalInvestmentPreference?.investmentFocusSubtype)
-    ? investorProfile.generalInvestmentPreference.investmentFocusSubtype.map((i) => i?.toLowerCase().trim())
-    : [];
-  const smeInstruments = Array.isArray(smeProfile.useOfFunds?.fundingInstruments)
-    ? smeProfile.useOfFunds.fundingInstruments.map((i) => i?.toLowerCase().trim())
-    : [];
-  totalScore += investorInstruments.some((inv) =>
-    smeInstruments.some((sme) => sme && inv && (sme.includes(inv) || inv.includes(sme)))
-  ) ? 20 : 0;
-  maxPossibleScore += 20;
-
-  return maxPossibleScore > 0 ? Math.round((totalScore / maxPossibleScore) * 100) : 0;
 };
 
 // ─── Skeleton Loader ──────────────────────────────────────────────────────────
@@ -364,7 +304,10 @@ export function InvestorDealFlowPipeline({
 }) {
   const [hoveredStage, setHoveredStage] = useState(null);
   const [selectedStage, setSelectedStage] = useState(null);
-  const [counts, setCounts] = useState({});
+  const [applicationCounts, setApplicationCounts] = useState({});
+  const [pool, setPool] = useState(null); // null until BIG's server has counted it
+  const counts = useMemo(() => (applicationCounts.matched === undefined ? applicationCounts
+    : { ...applicationCounts, matched: pool === null ? null : applicationCounts.matched + pool }), [applicationCounts, pool]);
   const [loading, setLoading] = useState(true);
 
   const [programmeType, setProgrammeTypeRaw] = useState(() => loadPipelineSettings().programmeType);
@@ -405,19 +348,11 @@ export function InvestorDealFlowPipeline({
     for (const stage of STAGES) result[stage.id] = 0;
 
     try {
-      const investorProfileSnap = await getDoc(doc(db, "MyuniversalProfiles", user.uid));
-      const investorProfile = investorProfileSnap.exists() ? investorProfileSnap.data().formData : null;
-
       // "Matches" is the entry pool: businesses above the match threshold that
-      // haven't applied yet, so it's counted from profiles rather than
-      // applications.
-      if (investorProfile && result.matched !== undefined) {
-        const smeSnapshot = await getDocs(collection(db, "universalProfiles"));
-        let highMatchCount = 0;
-        visibleDocs(smeSnapshot.docs).forEach((smeDoc) => {
-          if (calculateHybridScore(investorProfile, smeDoc.data()) > 50) highMatchCount += 1;
-        });
-        result.matched = highMatchCount;
+      // haven't applied yet. BIG's server counts it, so no company's profile
+      // reaches this page. It fills in when it arrives; the rest doesn't wait.
+      if (result.matched !== undefined) {
+        countFunderPool().then((n) => { if (n !== null) setPool(n); });
       }
 
       const appSnapshot = await getDocs(
@@ -433,7 +368,7 @@ export function InvestorDealFlowPipeline({
         else if (result[applicationId] !== undefined) result[applicationId] += 1;
       });
 
-      setCounts(result);
+      setApplicationCounts(result);
     } catch (err) {
       console.error("Error fetching deal flow counts:", err);
     } finally {
@@ -526,7 +461,7 @@ export function InvestorDealFlowPipeline({
             <h3 className="font-semibold text-white text-[9px] uppercase tracking-wide leading-tight truncate flex-1">{stage.name}</h3>
           </div>
           <div className="flex items-baseline justify-center">
-            <span className="text-lg font-extrabold leading-none text-white">{count}</span>
+            <span className="text-lg font-extrabold leading-none text-white">{counts[stage.id] === null ? "–" : count}</span>
           </div>
           <div className="flex items-center gap-1.5 mt-2">
             <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ backgroundColor: "rgba(0,0,0,0.3)" }}>

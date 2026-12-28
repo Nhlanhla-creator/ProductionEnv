@@ -43,6 +43,7 @@ const server = app.listen(0, "127.0.0.1", async () => {
   await check("a score needs sign-in", "/api/score/recalculate", post("{}"), [401]);
   await check("a score refuses a made-up token", "/api/score/recalculate", post("{}", { Authorization: "Bearer a.b.c" }), [401]);
   await check("a company summary needs sign-in", "/api/summary/refresh", post("{}"), [401]);
+  await check("counting a funder's matches needs sign-in", "/api/matching/funder-pool", {}, [401]);
   await check("creating every summary needs sign-in", "/api/summary/all", post("{}"), [401]);
   await check("the daily summary job is off without its secret", "/api/summary/daily", {}, [503], (b) => b.code === "summary_off");
   await check("the daily deletion run is off without its secret", "/api/deletion/daily", {}, [503], (b) => b.code === "deletion_off");
